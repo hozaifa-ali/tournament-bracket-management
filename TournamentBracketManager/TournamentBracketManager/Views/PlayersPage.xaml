@@ -41,11 +41,10 @@
 
         <ProgressRing x:Name="LoadingRing" Grid.Row="2" IsActive="False"
                       HorizontalAlignment="Center" Width="32" Height="32" />
-        <TextBlock x:Name="ErrorText" Grid.Row="2"
-                   Foreground="{StaticResource DangerBrush}"
-                   Visibility="Collapsed" TextWrapping="Wrap" />
+        
+        <InfoBar x:Name="NotificationBar" Grid.Row="2" IsOpen="False"
+                 HorizontalAlignment="Stretch" Margin="0,0,0,16" />
 
-        <!-- Player List — scrollable -->
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
             <ListView x:Name="PlayerList" SelectionMode="None">
                 <ListView.ItemsPanel>
@@ -99,6 +98,7 @@
                                         x:Name="DeletePlayerButton"
                                         Tag="{Binding Id}"
                                         Click="DeletePlayer_Click"
+                                        Loaded="DeletePlayerButton_Loaded"
                                         Visibility="Collapsed"
                                         Style="{StaticResource DefaultButtonStyle}"
                                         Background="Transparent"

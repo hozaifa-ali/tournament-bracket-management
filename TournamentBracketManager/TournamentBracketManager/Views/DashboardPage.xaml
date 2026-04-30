@@ -33,74 +33,194 @@
                 </StackPanel>
             </StackPanel>
 
-            <!-- Stat Cards Row -->
-            <Grid ColumnSpacing="16">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Total Tournaments -->
-                <Border Grid.Column="0"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        CornerRadius="{StaticResource CardCornerRadius}"
-                        Padding="{StaticResource CardPadding}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                    <StackPanel Spacing="8">
-                        <FontIcon Glyph="&#xE7C1;" FontSize="28"
-                                  Foreground="{StaticResource AppAccentBrush}" />
-                        <TextBlock Text="Total Tournaments"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="TotalCount"
-                                   Style="{StaticResource TitleTextBlockStyle}"
-                                   Text="0" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Ongoing -->
-                <Border Grid.Column="1"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        CornerRadius="{StaticResource CardCornerRadius}"
-                        Padding="{StaticResource CardPadding}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                    <StackPanel Spacing="8">
-                        <FontIcon Glyph="&#xE768;" FontSize="28"
-                                  Foreground="{StaticResource SuccessBrush}" />
-                        <TextBlock Text="Ongoing"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="OngoingCount"
-                                   Style="{StaticResource TitleTextBlockStyle}"
-                                   Text="0" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Upcoming -->
-                <Border Grid.Column="2"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        CornerRadius="{StaticResource CardCornerRadius}"
-                        Padding="{StaticResource CardPadding}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1">
-                    <StackPanel Spacing="8">
-                        <FontIcon Glyph="&#xE823;" FontSize="28"
-                                  Foreground="{StaticResource WarningBrush}" />
-                        <TextBlock Text="Upcoming"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <TextBlock x:Name="UpcomingCount"
-                                   Style="{StaticResource TitleTextBlockStyle}"
-                                   Text="0" />
-                    </StackPanel>
-                </Border>
+            <!-- Skeleton Loading UI -->
+            <Grid x:Name="SkeletonGrid" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="16" Margin="0,0,0,24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Height="120" CornerRadius="8" Opacity="0.5" />
+                    <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Height="120" CornerRadius="8" Opacity="0.5" />
+                    <Border Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Height="120" CornerRadius="8" Opacity="0.5" />
+                </Grid>
+                <Grid Grid.Row="1" ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Height="300" CornerRadius="8" Opacity="0.5" />
+                    <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Height="300" CornerRadius="8" Opacity="0.5" />
+                </Grid>
             </Grid>
 
+            <!-- Actual Content -->
+            <StackPanel x:Name="ContentPanel" Visibility="Collapsed">
+                <!-- Stat Cards Row -->
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Total Tournaments -->
+                    <Border Grid.Column="0"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            CornerRadius="{StaticResource CardCornerRadius}"
+                            Padding="{StaticResource CardPadding}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <FontIcon Glyph="&#xE7C1;" FontSize="28"
+                                      Foreground="{StaticResource AppAccentBrush}" />
+                            <TextBlock Text="Total Tournaments"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="TotalCount"
+                                       Style="{StaticResource TitleTextBlockStyle}"
+                                       Text="0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Ongoing -->
+                    <Border Grid.Column="1"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            CornerRadius="{StaticResource CardCornerRadius}"
+                            Padding="{StaticResource CardPadding}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <FontIcon Glyph="&#xE768;" FontSize="28"
+                                      Foreground="{StaticResource SuccessBrush}" />
+                            <TextBlock Text="Ongoing"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="OngoingCount"
+                                       Style="{StaticResource TitleTextBlockStyle}"
+                                       Text="0" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Upcoming -->
+                    <Border Grid.Column="2"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            CornerRadius="{StaticResource CardCornerRadius}"
+                            Padding="{StaticResource CardPadding}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <FontIcon Glyph="&#xE823;" FontSize="28"
+                                      Foreground="{StaticResource WarningBrush}" />
+                            <TextBlock Text="Upcoming"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock x:Name="UpcomingCount"
+                                       Style="{StaticResource TitleTextBlockStyle}"
+                                       Text="0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Scoreboards Row -->
+                <Grid ColumnSpacing="24" Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Recent Results -->
+                    <StackPanel Grid.Column="0" Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE9F5;" Foreground="{StaticResource SuccessBrush}" />
+                            <TextBlock Text="Live &amp; Recent Results"
+                                       Style="{StaticResource SubtitleTextBlockStyle}" />
+                        </StackPanel>
+                        
+                        <ListView x:Name="RecentResultsList" SelectionMode="None">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0,0,0,8" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                            CornerRadius="6" Padding="12"
+                                            BorderBrush="{StaticResource AppAccentBrush}"
+                                            BorderThickness="1,0,0,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding TeamAName}" HorizontalAlignment="Left" FontWeight="SemiBold" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="12,0">
+                                                <TextBlock Text="{Binding TeamAScore}" FontWeight="Bold" FontSize="16" Foreground="{StaticResource SuccessBrush}" />
+                                                <TextBlock Text="-" Foreground="Gray" />
+                                                <TextBlock Text="{Binding TeamBScore}" FontWeight="Bold" FontSize="16" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding TeamBName}" HorizontalAlignment="Right" FontWeight="SemiBold" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+
+                    <!-- Upcoming Matches -->
+                    <StackPanel Grid.Column="1" Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xEA8F;" Foreground="{StaticResource WarningBrush}" />
+                            <TextBlock Text="Upcoming Matches"
+                                       Style="{StaticResource SubtitleTextBlockStyle}" />
+                        </StackPanel>
+                        
+                        <ListView x:Name="UpcomingMatchesList" SelectionMode="None">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0,0,0,8" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                            CornerRadius="6" Padding="12"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="{Binding MatchName}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding MatchDate}" FontSize="12" Foreground="Gray" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Background="#11ffffff" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                                                <TextBlock Text="Scheduled" FontSize="11" Foreground="{StaticResource WarningBrush}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
             <!-- Loading -->
-            <ProgressRing x:Name="LoadingRing" IsActive="False"
+            <ProgressRing x:Name="LoadingRing" IsActive="False" Visibility="Collapsed"
                           HorizontalAlignment="Center" Width="32" Height="32" />
 
             <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}"

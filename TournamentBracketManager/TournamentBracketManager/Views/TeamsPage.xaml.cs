@@ -86,6 +86,14 @@ namespace TournamentBracketManager.Views
             }
         }
 
+        private void ShowNotification(string title, string message, InfoBarSeverity severity)
+        {
+            NotificationBar.Title = title;
+            NotificationBar.Message = message;
+            NotificationBar.Severity = severity;
+            NotificationBar.IsOpen = true;
+        }
+
         private async void LoadData()
         {
             if (_tournament == null) return;
@@ -93,14 +101,14 @@ namespace TournamentBracketManager.Views
             try
             {
                 LoadingRing.IsActive = true;
+                NotificationBar.IsOpen = false;
                 var service = new TeamService();
                 List<Team> list = await service.GetByTournamentAsync(_tournament.Id!);
                 TeamList.ItemsSource = list;
             }
             catch (Exception ex)
             {
-                ErrorText.Text = "Error: " + ex.Message;
-                ErrorText.Visibility = Visibility.Visible;
+                ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
             }
             finally
             {
@@ -114,6 +122,15 @@ namespace TournamentBracketManager.Views
             if (team != null)
             {
                 SelectedTeam = team;
+
+                // Prepare connected animation
+                var container = TeamList.ContainerFromItem(e.ClickedItem) as ListViewItem;
+                if (container != null)
+                {
+                    Microsoft.UI.Xaml.Media.Animation.ConnectedAnimationService.GetForCurrentView()
+                        .PrepareToAnimate("ForwardConnectedAnimation", container);
+                }
+
                 Frame.Navigate(typeof(PlayersPage));
             }
         }
@@ -122,8 +139,7 @@ namespace TournamentBracketManager.Views
         {
             if (_tournament == null)
             {
-                ErrorText.Text = "Please select a tournament first.";
-                ErrorText.Visibility = Visibility.Visible;
+                ShowNotification("Warning", "Please select a tournament first.", InfoBarSeverity.Warning);
                 return;
             }
 
@@ -157,12 +173,12 @@ namespace TournamentBracketManager.Views
                 {
                     var service = new TeamService();
                     await service.CreateAsync(team);
+                    ShowNotification("Success", $"Added team {team.Name} successfully.", InfoBarSeverity.Success);
                     LoadData();
                 }
                 catch (Exception ex)
                 {
-                    ErrorText.Text = "Error: " + ex.Message;
-                    ErrorText.Visibility = Visibility.Visible;
+                    ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
                 }
             }
         }
@@ -191,14 +207,14 @@ namespace TournamentBracketManager.Views
                     LoadingRing.IsActive = true;
                     var service = new TeamService();
                     await service.DeleteAsync(teamId);
+                    ShowNotification("Success", "Team deleted successfully.", InfoBarSeverity.Success);
                     AppLogger.Log.Information("Deleted team {Id}", teamId);
                     LoadData();
                 }
                 catch (Exception ex)
                 {
                     AppLogger.Log.Error(ex, "DeleteTeam failed for {Id}", teamId);
-                    ErrorText.Text = "Delete failed: " + ex.Message;
-                    ErrorText.Visibility = Visibility.Visible;
+                    ShowNotification("Delete failed", ex.Message, InfoBarSeverity.Error);
                 }
                 finally
                 {
@@ -207,36 +223,11 @@ namespace TournamentBracketManager.Views
             }
         }
 
-        // Walk the visual tree and show delete buttons for admin users
-        private void ShowDeleteButtons()
+        private void DeleteTeamButton_Loaded(object sender, RoutedEventArgs e)
         {
-            if (!SessionManager.IsAdmin()) return;
-            ShowDeleteButtonsInPanel(TeamList.ItemsPanelRoot as StackPanel);
-        }
-
-        private void ShowDeleteButtonsInPanel(StackPanel? panel)
-        {
-            if (panel == null) return;
-            foreach (var child in panel.Children)
+            if (sender is Button btn)
             {
-                var container = child as ListViewItem;
-                if (container == null) continue;
-                FindAndShowDeleteButton(container);
-            }
-        }
-
-        private void FindAndShowDeleteButton(Microsoft.UI.Xaml.DependencyObject parent)
-        {
-            int count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent);
-            for (int i = 0; i < count; i++)
-            {
-                var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, i);
-                if (child is Button btn && btn.Name == "DeleteTeamButton")
-                {
-                    btn.Visibility = Visibility.Visible;
-                    return;
-                }
-                FindAndShowDeleteButton(child);
+                btn.Visibility = SessionManager.IsAdmin() ? Visibility.Visible : Visibility.Collapsed;
             }
         }
     }

@@ -39,5 +39,16 @@ namespace TournamentBracketManager.Services
                 }
             }
         }
+
+        public async Task<List<Fixture>> GetUpcomingAsync(int limit = 5)
+        {
+            var client = await SupabaseClientProvider.GetClientAsync();
+            var response = await client.From<Fixture>()
+                .Filter("status", Supabase.Postgrest.Constants.Operator.Equals, "Scheduled")
+                .Order("match_date", Supabase.Postgrest.Constants.Ordering.Ascending)
+                .Limit(limit)
+                .Get();
+            return response?.Models ?? new List<Fixture>();
+        }
     }
 }

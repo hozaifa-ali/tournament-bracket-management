@@ -28,6 +28,14 @@ namespace TournamentBracketManager.Views
             if (_team != null)
             {
                 HeaderText.Text = _team.Name + " — Players";
+                
+                // Play connected animation
+                var animation = Microsoft.UI.Xaml.Media.Animation.ConnectedAnimationService.GetForCurrentView()
+                    .GetAnimation("ForwardConnectedAnimation");
+                if (animation != null)
+                {
+                    animation.TryStart(HeaderText);
+                }
             }
 
             // Admin can always add; Captain can add to own team only
@@ -119,6 +127,14 @@ namespace TournamentBracketManager.Views
             }
         }
 
+        private void ShowNotification(string title, string message, InfoBarSeverity severity)
+        {
+            NotificationBar.Title = title;
+            NotificationBar.Message = message;
+            NotificationBar.Severity = severity;
+            NotificationBar.IsOpen = true;
+        }
+
         private async void LoadData()
         {
             if (_team == null) return;
@@ -126,14 +142,14 @@ namespace TournamentBracketManager.Views
             try
             {
                 LoadingRing.IsActive = true;
+                NotificationBar.IsOpen = false;
                 var service = new PlayerService();
                 List<Player> list = await service.GetByTeamAsync(_team.Id!);
                 PlayerList.ItemsSource = list;
             }
             catch (Exception ex)
             {
-                ErrorText.Text = "Error: " + ex.Message;
-                ErrorText.Visibility = Visibility.Visible;
+                ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
             }
             finally
             {
@@ -145,8 +161,7 @@ namespace TournamentBracketManager.Views
         {
             if (_team == null)
             {
-                ErrorText.Text = "Please select a team first.";
-                ErrorText.Visibility = Visibility.Visible;
+                ShowNotification("Warning", "Please select a team first.", InfoBarSeverity.Warning);
                 return;
             }
 
@@ -183,12 +198,12 @@ namespace TournamentBracketManager.Views
                 {
                     var service = new PlayerService();
                     await service.CreateAsync(player);
+                    ShowNotification("Success", $"Added player {player.Name} successfully.", InfoBarSeverity.Success);
                     LoadData();
                 }
                 catch (Exception ex)
                 {
-                    ErrorText.Text = "Error: " + ex.Message;
-                    ErrorText.Visibility = Visibility.Visible;
+                    ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
                 }
             }
         }
@@ -217,19 +232,27 @@ namespace TournamentBracketManager.Views
                     LoadingRing.IsActive = true;
                     var service = new PlayerService();
                     await service.DeleteAsync(playerId);
+                    ShowNotification("Success", "Player removed successfully.", InfoBarSeverity.Success);
                     AppLogger.Log.Information("Deleted player {Id}", playerId);
                     LoadData();
                 }
                 catch (Exception ex)
                 {
                     AppLogger.Log.Error(ex, "DeletePlayer failed for {Id}", playerId);
-                    ErrorText.Text = "Delete failed: " + ex.Message;
-                    ErrorText.Visibility = Visibility.Visible;
+                    ShowNotification("Delete failed", ex.Message, InfoBarSeverity.Error);
                 }
                 finally
                 {
                     LoadingRing.IsActive = false;
                 }
+            }
+        }
+
+        private void DeletePlayerButton_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn)
+            {
+                btn.Visibility = SessionManager.IsAdmin() ? Visibility.Visible : Visibility.Collapsed;
             }
         }
     }

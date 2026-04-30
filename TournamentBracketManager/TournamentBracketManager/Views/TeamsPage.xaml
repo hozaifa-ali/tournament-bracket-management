@@ -42,9 +42,9 @@
 
         <ProgressRing x:Name="LoadingRing" Grid.Row="2" IsActive="False"
                       HorizontalAlignment="Center" Width="32" Height="32" />
-        <TextBlock x:Name="ErrorText" Grid.Row="2"
-                   Foreground="{StaticResource DangerBrush}"
-                   Visibility="Collapsed" TextWrapping="Wrap" />
+        
+        <InfoBar x:Name="NotificationBar" Grid.Row="2" IsOpen="False"
+                 HorizontalAlignment="Stretch" Margin="0,0,0,16" />
 
         <!-- Team List -->
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
@@ -99,11 +99,12 @@
                                            FontSize="12" VerticalAlignment="Center"
                                            Margin="0,0,12,0" />
 
-                                <!-- Delete button (shown by code for admin) -->
+                                <!-- Delete button (admin only) -->
                                 <Button Grid.Column="3"
                                         x:Name="DeleteTeamButton"
                                         Tag="{Binding Id}"
                                         Click="DeleteTeam_Click"
+                                        Loaded="DeleteTeamButton_Loaded"
                                         Visibility="Collapsed"
                                         Style="{StaticResource DefaultButtonStyle}"
                                         Background="Transparent"

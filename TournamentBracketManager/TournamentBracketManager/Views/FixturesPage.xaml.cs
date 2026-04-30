@@ -31,6 +31,14 @@ namespace TournamentBracketManager.Views
             LoadTournaments();
         }
 
+        private void ShowNotification(string title, string message, InfoBarSeverity severity)
+        {
+            NotificationBar.Title = title;
+            NotificationBar.Message = message;
+            NotificationBar.Severity = severity;
+            NotificationBar.IsOpen = true;
+        }
+
         private async void LoadTournaments()
         {
             try
@@ -46,8 +54,7 @@ namespace TournamentBracketManager.Views
             }
             catch (Exception ex)
             {
-                ErrorText.Text = "Error: " + ex.Message;
-                ErrorText.Visibility = Visibility.Visible;
+                ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
             }
         }
 
@@ -75,8 +82,7 @@ namespace TournamentBracketManager.Views
             }
             catch (Exception ex)
             {
-                ErrorText.Text = "Error: " + ex.Message;
-                ErrorText.Visibility = Visibility.Visible;
+                ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
             }
             finally
             {
@@ -98,8 +104,7 @@ namespace TournamentBracketManager.Views
 
                 if (teams.Count < 2)
                 {
-                    ErrorText.Text = "Need at least 2 teams to generate fixtures.";
-                    ErrorText.Visibility = Visibility.Visible;
+                    ShowNotification("Warning", "Need at least 2 teams to generate fixtures.", InfoBarSeverity.Warning);
                     return;
                 }
 
@@ -123,8 +128,7 @@ namespace TournamentBracketManager.Views
             }
             catch (Exception ex)
             {
-                ErrorText.Text = "Error: " + ex.Message;
-                ErrorText.Visibility = Visibility.Visible;
+                ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
             }
             finally
             {
@@ -271,12 +275,12 @@ namespace TournamentBracketManager.Views
                 {
                     var resultService = new ResultService();
                     await resultService.InsertAsync(result);
+                    ShowNotification("Success", "Result entered successfully.", InfoBarSeverity.Success);
                     LoadFixtures();
                 }
                 catch (Exception ex)
                 {
-                    ErrorText.Text = "Error: " + ex.Message;
-                    ErrorText.Visibility = Visibility.Visible;
+                    ShowNotification("Error", ex.Message, InfoBarSeverity.Error);
                 }
             }
         }

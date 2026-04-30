@@ -14,6 +14,12 @@ namespace TournamentBracketManager.Services
             // DB trigger auto-updates standings and marks fixture as Completed
         }
 
+        public async Task UpdateAsync(Result result)
+        {
+            var client = await SupabaseClientProvider.GetClientAsync();
+            await result.Update<Result>();
+        }
+
         public async Task<Result?> GetByFixtureAsync(string fixtureId)
         {
             var client = await SupabaseClientProvider.GetClientAsync();
@@ -29,6 +35,16 @@ namespace TournamentBracketManager.Services
                 }
             }
             return null;
+        }
+
+        public async Task<List<Result>> GetRecentAsync(int limit = 5)
+        {
+            var client = await SupabaseClientProvider.GetClientAsync();
+            var response = await client.From<Result>()
+                .Order("created_at", Supabase.Postgrest.Constants.Ordering.Descending)
+                .Limit(limit)
+                .Get();
+            return response?.Models ?? new List<Result>();
         }
 
         public async Task FlagDisputeAsync(string resultId)

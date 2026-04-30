@@ -17,20 +17,20 @@ namespace TournamentBracketManager.Helpers
 
         public static bool IsAdmin()
         {
-            if (_currentUser == null) return false;
-            return _currentUser.Role == "Admin";
+            if (_currentUser == null || string.IsNullOrEmpty(_currentUser.Role)) return false;
+            return _currentUser.Role.Equals("Admin", System.StringComparison.OrdinalIgnoreCase);
         }
 
         public static bool IsReferee()
         {
-            if (_currentUser == null) return false;
-            return _currentUser.Role == "Referee" || IsAdmin();
+            if (_currentUser == null || string.IsNullOrEmpty(_currentUser.Role)) return false;
+            return _currentUser.Role.Equals("Referee", System.StringComparison.OrdinalIgnoreCase) || IsAdmin();
         }
 
         public static bool IsCaptain()
         {
-            if (_currentUser == null) return false;
-            return _currentUser.Role == "TeamCaptain";
+            if (_currentUser == null || string.IsNullOrEmpty(_currentUser.Role)) return false;
+            return _currentUser.Role.Equals("TeamCaptain", System.StringComparison.OrdinalIgnoreCase);
         }
 
         public static bool IsLoggedIn()
