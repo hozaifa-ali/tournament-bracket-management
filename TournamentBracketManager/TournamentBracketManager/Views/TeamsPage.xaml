@@ -47,42 +47,80 @@
                    Visibility="Collapsed" TextWrapping="Wrap" />
 
         <!-- Team List -->
-        <ListView x:Name="TeamList" Grid.Row="3"
-                  SelectionMode="Single"
-                  ItemClick="TeamList_ItemClick"
-                  IsItemClickEnabled="True">
-            <ListView.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="8" />
-                </ItemsPanelTemplate>
-            </ListView.ItemsPanel>
-            <ListView.ItemTemplate>
-                <DataTemplate>
-                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            CornerRadius="8" Padding="16"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" CornerRadius="20"
-                                    Width="40" Height="40"
-                                    Background="{StaticResource AppAccentLightBrush}"
-                                    Margin="0,0,12,0">
-                                <TextBlock Text="{Binding SeedRank}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           FontWeight="Bold" Foreground="White" />
-                            </Border>
-                            <TextBlock Grid.Column="1" Text="{Binding Name}"
-                                       Style="{StaticResource BodyStrongTextBlockStyle}"
-                                       VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <ListView x:Name="TeamList"
+                      SelectionMode="Single"
+                      ItemClick="TeamList_ItemClick"
+                      IsItemClickEnabled="True">
+                <ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ListView.ItemsPanel>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                CornerRadius="8" Padding="16"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Seed badge -->
+                                <Border Grid.Column="0" CornerRadius="20"
+                                        Width="40" Height="40"
+                                        Background="{StaticResource AppAccentLightBrush}"
+                                        Margin="0,0,12,0">
+                                    <TextBlock Text="{Binding SeedRank}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               FontWeight="Bold" Foreground="White" />
+                                </Border>
+
+                                <!-- Team name -->
+                                <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           VerticalAlignment="Center" />
+
+                                <!-- Player count label -->
+                                <TextBlock Grid.Column="2" Text="Tap to view players"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           FontSize="12" VerticalAlignment="Center"
+                                           Margin="0,0,12,0" />
+
+                                <!-- Delete button (shown by code for admin) -->
+                                <Button Grid.Column="3"
+                                        x:Name="DeleteTeamButton"
+                                        Tag="{Binding Id}"
+                                        Click="DeleteTeam_Click"
+                                        Visibility="Collapsed"
+                                        Style="{StaticResource DefaultButtonStyle}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Width="36" Height="36"
+                                        Padding="0"
+                                        VerticalAlignment="Center"
+                                        ToolTipService.ToolTip="Delete Team">
+                                    <FontIcon Glyph="&#xE74D;"
+                                              FontSize="16"
+                                              Foreground="{StaticResource DangerBrush}" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </ScrollViewer>
     </Grid>
 </Page>

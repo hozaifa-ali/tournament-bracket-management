@@ -166,5 +166,79 @@ namespace TournamentBracketManager.Views
                 }
             }
         }
+
+        private async void DeleteTeam_Click(object sender, RoutedEventArgs e)
+        {
+            var btn = sender as Button;
+            string? teamId = btn?.Tag?.ToString();
+            if (string.IsNullOrEmpty(teamId)) return;
+
+            var confirm = new ContentDialog
+            {
+                Title = "Delete Team",
+                Content = "Are you sure? This will also delete all players and fixtures for this team.",
+                PrimaryButtonText = "Delete",
+                CloseButtonText = "Cancel",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = this.XamlRoot
+            };
+
+            var result = await confirm.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                try
+                {
+                    LoadingRing.IsActive = true;
+                    var service = new TeamService();
+                    await service.DeleteAsync(teamId);
+                    AppLogger.Log.Information("Deleted team {Id}", teamId);
+                    LoadData();
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.Log.Error(ex, "DeleteTeam failed for {Id}", teamId);
+                    ErrorText.Text = "Delete failed: " + ex.Message;
+                    ErrorText.Visibility = Visibility.Visible;
+                }
+                finally
+                {
+                    LoadingRing.IsActive = false;
+                }
+            }
+        }
+
+        // Walk the visual tree and show delete buttons for admin users
+        private void ShowDeleteButtons()
+        {
+            if (!SessionManager.IsAdmin()) return;
+            ShowDeleteButtonsInPanel(TeamList.ItemsPanelRoot as StackPanel);
+        }
+
+        private void ShowDeleteButtonsInPanel(StackPanel? panel)
+        {
+            if (panel == null) return;
+            foreach (var child in panel.Children)
+            {
+                var container = child as ListViewItem;
+                if (container == null) continue;
+                FindAndShowDeleteButton(container);
+            }
+        }
+
+        private void FindAndShowDeleteButton(Microsoft.UI.Xaml.DependencyObject parent)
+        {
+            int count = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(parent);
+            for (int i = 0; i < count; i++)
+            {
+                var child = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(parent, i);
+                if (child is Button btn && btn.Name == "DeleteTeamButton")
+                {
+                    btn.Visibility = Visibility.Visible;
+                    return;
+                }
+                FindAndShowDeleteButton(child);
+            }
+        }
     }
 }
+

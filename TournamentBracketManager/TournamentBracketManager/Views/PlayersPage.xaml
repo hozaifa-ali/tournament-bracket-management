@@ -45,42 +45,77 @@
                    Foreground="{StaticResource DangerBrush}"
                    Visibility="Collapsed" TextWrapping="Wrap" />
 
-        <ListView x:Name="PlayerList" Grid.Row="3" SelectionMode="None">
-            <ListView.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Spacing="8" />
-                </ItemsPanelTemplate>
-            </ListView.ItemsPanel>
-            <ListView.ItemTemplate>
-                <DataTemplate>
-                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            CornerRadius="8" Padding="16"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Grid.Column="0" Glyph="&#xE77B;"
-                                      Foreground="{StaticResource AppAccentBrush}"
-                                      Margin="0,0,12,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock Text="{Binding Name}"
-                                           Style="{StaticResource BodyStrongTextBlockStyle}" />
-                                <TextBlock Text="{Binding Position}"
+        <!-- Player List — scrollable -->
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <ListView x:Name="PlayerList" SelectionMode="None">
+                <ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ListView.ItemsPanel>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                CornerRadius="8" Padding="16"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Person icon -->
+                                <FontIcon Grid.Column="0" Glyph="&#xE77B;"
+                                          Foreground="{StaticResource AppAccentBrush}"
+                                          Margin="0,0,12,0" />
+
+                                <!-- Name + Position -->
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{Binding Name}"
+                                               Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock Text="{Binding Position}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Style="{StaticResource CaptionTextBlockStyle}" />
+                                </StackPanel>
+
+                                <!-- Contact -->
+                                <TextBlock Grid.Column="2" Text="{Binding Contact}"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                           Style="{StaticResource CaptionTextBlockStyle}" />
-                            </StackPanel>
-                            <TextBlock Grid.Column="2" Text="{Binding Contact}"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       VerticalAlignment="Center"
-                                       Style="{StaticResource CaptionTextBlockStyle}" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+                                           VerticalAlignment="Center"
+                                           Style="{StaticResource CaptionTextBlockStyle}"
+                                           Margin="0,0,12,0" />
+
+                                <!-- Delete button (admin only) -->
+                                <Button Grid.Column="3"
+                                        x:Name="DeletePlayerButton"
+                                        Tag="{Binding Id}"
+                                        Click="DeletePlayer_Click"
+                                        Visibility="Collapsed"
+                                        Style="{StaticResource DefaultButtonStyle}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        Width="36" Height="36"
+                                        Padding="0"
+                                        VerticalAlignment="Center"
+                                        ToolTipService.ToolTip="Delete Player">
+                                    <FontIcon Glyph="&#xE74D;"
+                                              FontSize="16"
+                                              Foreground="{StaticResource DangerBrush}" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </ScrollViewer>
     </Grid>
 </Page>

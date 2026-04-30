@@ -15,11 +15,22 @@ namespace TournamentBracketManager
             // Extend content into title bar for immersive look
             ExtendsContentIntoTitleBar = true;
 
-            // Set the window icon from Assets\AppIcon.ico
-            var hWnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-            var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
-            var appWindow = AppWindow.GetFromWindowId(windowId);
-            appWindow.SetIcon("Assets\\AppIcon.ico");
+            // Set the window icon — use absolute path and guard against bad ico files
+            try
+            {
+                string iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+                if (System.IO.File.Exists(iconPath))
+                {
+                    var hWnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+                    var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hWnd);
+                    var appWindow = AppWindow.GetFromWindowId(windowId);
+                    appWindow.SetIcon(iconPath);
+                }
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Log.Warning("Could not set window icon: {Msg}", ex.Message);
+            }
 
             // Start on the login page
             LoginFrame.Navigate(typeof(LoginPage));

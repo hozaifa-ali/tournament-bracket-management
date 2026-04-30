@@ -192,5 +192,46 @@ namespace TournamentBracketManager.Views
                 }
             }
         }
+
+        private async void DeletePlayer_Click(object sender, RoutedEventArgs e)
+        {
+            var btn = sender as Button;
+            string? playerId = btn?.Tag?.ToString();
+            if (string.IsNullOrEmpty(playerId)) return;
+
+            var confirm = new ContentDialog
+            {
+                Title = "Delete Player",
+                Content = "Remove this player permanently?",
+                PrimaryButtonText = "Delete",
+                CloseButtonText = "Cancel",
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = this.XamlRoot
+            };
+
+            var result = await confirm.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                try
+                {
+                    LoadingRing.IsActive = true;
+                    var service = new PlayerService();
+                    await service.DeleteAsync(playerId);
+                    AppLogger.Log.Information("Deleted player {Id}", playerId);
+                    LoadData();
+                }
+                catch (Exception ex)
+                {
+                    AppLogger.Log.Error(ex, "DeletePlayer failed for {Id}", playerId);
+                    ErrorText.Text = "Delete failed: " + ex.Message;
+                    ErrorText.Visibility = Visibility.Visible;
+                }
+                finally
+                {
+                    LoadingRing.IsActive = false;
+                }
+            }
+        }
     }
 }
+
