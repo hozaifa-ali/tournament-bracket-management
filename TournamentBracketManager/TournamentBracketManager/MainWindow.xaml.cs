@@ -55,6 +55,12 @@ namespace TournamentBracketManager
         private void NavView_SelectionChanged(NavigationView sender,
             NavigationViewSelectionChangedEventArgs args)
         {
+            if (args.IsSettingsSelected)
+            {
+                ContentFrame.Navigate(typeof(SettingsPage));
+                return;
+            }
+
             var item = args.SelectedItem as NavigationViewItem;
             if (item == null) return;
 

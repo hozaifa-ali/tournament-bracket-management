@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TournamentBracketManager.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Grid Padding="{StaticResource PagePadding}">
+        <Grid.ChildrenTransitions>
+            <TransitionCollection>
+                <EntranceThemeTransition FromVerticalOffset="40" />
+            </TransitionCollection>
+        </Grid.ChildrenTransitions>
+        
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Settings" Style="{StaticResource TitleLargeTextBlockStyle}" Margin="0,0,0,24" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="32" MaxWidth="800" HorizontalAlignment="Left">
+                
+                <!-- App Theme -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="App Theme" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="Select which app theme to display" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    
+                    <RadioButtons x:Name="ThemeRadioButtons" SelectionChanged="ThemeRadioButtons_SelectionChanged">
+                        <RadioButton Content="Light" Tag="Light" />
+                        <RadioButton Content="Dark" Tag="Dark" />
+                        <RadioButton Content="Use system setting" Tag="Default" />
+                    </RadioButtons>
+                </StackPanel>
+                
+                <MenuFlyoutSeparator />
+
+                <!-- Accent Color -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Accent Color" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="Choose a primary color for the application" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    
+                    <VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="48" ItemHeight="48" Margin="0,8,0,0">
+                        <Button x:Name="ColorSystemBtn" Click="ColorBtn_Click" Tag="System" Width="40" Height="40" CornerRadius="20" ToolTipService.ToolTip="System Default">
+                            <Button.Background>
+                                <SolidColorBrush Color="Transparent" />
+                            </Button.Background>
+                            <FontIcon Glyph="&#xE771;" FontSize="16" />
+                        </Button>
+                        <Button Click="ColorBtn_Click" Tag="#0078D7" Width="40" Height="40" CornerRadius="20" Background="#0078D7" ToolTipService.ToolTip="Ocean Blue" BorderThickness="0" />
+                        <Button Click="ColorBtn_Click" Tag="#107C10" Width="40" Height="40" CornerRadius="20" Background="#107C10" ToolTipService.ToolTip="Emerald Green" BorderThickness="0" />
+                        <Button Click="ColorBtn_Click" Tag="#8764B8" Width="40" Height="40" CornerRadius="20" Background="#8764B8" ToolTipService.ToolTip="Royal Purple" BorderThickness="0" />
+                        <Button Click="ColorBtn_Click" Tag="#E81123" Width="40" Height="40" CornerRadius="20" Background="#E81123" ToolTipService.ToolTip="Crimson Red" BorderThickness="0" />
+                        <Button Click="ColorBtn_Click" Tag="#FFB900" Width="40" Height="40" CornerRadius="20" Background="#FFB900" ToolTipService.ToolTip="Gold" BorderThickness="0" />
+                        <Button Click="ColorBtn_Click" Tag="#00B294" Width="40" Height="40" CornerRadius="20" Background="#00B294" ToolTipService.ToolTip="Teal" BorderThickness="0" />
+                    </VariableSizedWrapGrid>
+                    
+                    <InfoBar x:Name="ColorChangeInfo" IsOpen="False" Severity="Success" Title="Color Updated" Message="Restart the app to see all changes apply to the system controls." Margin="0,8,0,0"/>
+                </StackPanel>
+                
+                <MenuFlyoutSeparator />
+                
+                <!-- Background Material -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Background Material" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="Choose the transparency effect for the main window" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    
+                    <ComboBox x:Name="MaterialCombo" Width="200" SelectionChanged="MaterialCombo_SelectionChanged">
+                        <ComboBoxItem Content="Mica (Alt)" Tag="MicaAlt" />
+                        <ComboBoxItem Content="Mica (Standard)" Tag="Mica" />
+                        <ComboBoxItem Content="Acrylic" Tag="Acrylic" />
+                    </ComboBox>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

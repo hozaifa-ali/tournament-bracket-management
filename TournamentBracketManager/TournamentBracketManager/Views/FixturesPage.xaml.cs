@@ -143,7 +143,7 @@ namespace TournamentBracketManager.Views
 
             var fixture = e.ClickedItem as Fixture;
             if (fixture == null) return;
-            if (fixture.Status == "Completed" || fixture.IsBye) return;
+            if (fixture.IsBye) return;
 
             var selected = TournamentCombo.SelectedItem as Tournament;
             if (selected == null) return;
@@ -169,26 +169,34 @@ namespace TournamentBracketManager.Views
             // Sport-specific fields
             NumberBox? fieldA1 = null, fieldA2 = null, fieldB1 = null, fieldB2 = null;
 
+            // Fetch existing result if completed
+            Result? existingResult = null;
+            if (fixture.Id != null)
+            {
+                var resultService = new ResultService();
+                existingResult = await resultService.GetByFixtureAsync(fixture.Id);
+            }
+
             if (selected.Sport == "Football")
             {
-                fieldA1 = new NumberBox { Header = teamAName + " — Goals", Value = 0, Minimum = 0 };
-                fieldB1 = new NumberBox { Header = teamBName + " — Goals", Value = 0, Minimum = 0 };
-                fieldA2 = new NumberBox { Header = teamAName + " — Cards", Value = 0, Minimum = 0 };
-                fieldB2 = new NumberBox { Header = teamBName + " — Cards", Value = 0, Minimum = 0 };
+                fieldA1 = new NumberBox { Header = teamAName + " — Goals", Value = existingResult?.GoalsA ?? 0, Minimum = 0 };
+                fieldB1 = new NumberBox { Header = teamBName + " — Goals", Value = existingResult?.GoalsB ?? 0, Minimum = 0 };
+                fieldA2 = new NumberBox { Header = teamAName + " — Cards", Value = existingResult?.CardsA ?? 0, Minimum = 0 };
+                fieldB2 = new NumberBox { Header = teamBName + " — Cards", Value = existingResult?.CardsB ?? 0, Minimum = 0 };
             }
             else if (selected.Sport == "Cricket")
             {
-                fieldA1 = new NumberBox { Header = teamAName + " — Runs", Value = 0, Minimum = 0 };
-                fieldB1 = new NumberBox { Header = teamBName + " — Runs", Value = 0, Minimum = 0 };
-                fieldA2 = new NumberBox { Header = teamAName + " — Wickets", Value = 0, Minimum = 0 };
-                fieldB2 = new NumberBox { Header = teamBName + " — Wickets", Value = 0, Minimum = 0 };
+                fieldA1 = new NumberBox { Header = teamAName + " — Runs", Value = existingResult?.RunsA ?? 0, Minimum = 0 };
+                fieldB1 = new NumberBox { Header = teamBName + " — Runs", Value = existingResult?.RunsB ?? 0, Minimum = 0 };
+                fieldA2 = new NumberBox { Header = teamAName + " — Wickets", Value = existingResult?.WicketsA ?? 0, Minimum = 0 };
+                fieldB2 = new NumberBox { Header = teamBName + " — Wickets", Value = existingResult?.WicketsB ?? 0, Minimum = 0 };
             }
             else // Esports
             {
-                fieldA1 = new NumberBox { Header = teamAName + " — Kills", Value = 0, Minimum = 0 };
-                fieldB1 = new NumberBox { Header = teamBName + " — Kills", Value = 0, Minimum = 0 };
-                fieldA2 = new NumberBox { Header = teamAName + " — Score", Value = 0, Minimum = 0 };
-                fieldB2 = new NumberBox { Header = teamBName + " — Score", Value = 0, Minimum = 0 };
+                fieldA1 = new NumberBox { Header = teamAName + " — Kills", Value = existingResult?.KillsA ?? 0, Minimum = 0 };
+                fieldB1 = new NumberBox { Header = teamBName + " — Kills", Value = existingResult?.KillsB ?? 0, Minimum = 0 };
+                fieldA2 = new NumberBox { Header = teamAName + " — Score", Value = existingResult?.EscoreA ?? 0, Minimum = 0 };
+                fieldB2 = new NumberBox { Header = teamBName + " — Score", Value = existingResult?.EscoreB ?? 0, Minimum = 0 };
             }
 
             panel.Children.Add(fieldA1);
@@ -202,10 +210,16 @@ namespace TournamentBracketManager.Views
             winnerRadio.Items.Add(teamBName + " Wins");
             winnerRadio.Items.Add("Draw");
             winnerRadio.SelectedIndex = 0;
+            if (existingResult != null)
+            {
+                if (existingResult.WinnerId == fixture.TeamAId) winnerRadio.SelectedIndex = 0;
+                else if (existingResult.WinnerId == fixture.TeamBId) winnerRadio.SelectedIndex = 1;
+                else winnerRadio.SelectedIndex = 2;
+            }
             panel.Children.Add(winnerRadio);
 
             // Dispute checkbox
-            var disputeCheck = new CheckBox { Content = "Flag as Disputed" };
+            var disputeCheck = new CheckBox { Content = "Flag as Disputed", IsChecked = existingResult?.IsDisputed ?? false };
             panel.Children.Add(disputeCheck);
 
             var dialog = new ContentDialog
@@ -222,7 +236,7 @@ namespace TournamentBracketManager.Views
 
             if (dialogResult == ContentDialogResult.Primary)
             {
-                var result = new Result();
+                var result = existingResult ?? new Result();
                 result.FixtureId = fixture.Id;
 
                 // Set winner
@@ -274,8 +288,15 @@ namespace TournamentBracketManager.Views
                 try
                 {
                     var resultService = new ResultService();
-                    await resultService.InsertAsync(result);
-                    ShowNotification("Success", "Result entered successfully.", InfoBarSeverity.Success);
+                    if (existingResult != null)
+                    {
+                        await resultService.UpdateAsync(result);
+                    }
+                    else
+                    {
+                        await resultService.InsertAsync(result);
+                    }
+                    ShowNotification("Success", "Result saved successfully.", InfoBarSeverity.Success);
                     LoadFixtures();
                 }
                 catch (Exception ex)

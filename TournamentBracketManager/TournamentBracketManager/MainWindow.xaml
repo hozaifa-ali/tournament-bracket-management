@@ -18,7 +18,7 @@
             PaneDisplayMode="Left"
             OpenPaneLength="220"
             SelectionChanged="NavView_SelectionChanged"
-            IsSettingsVisible="False"
+            IsSettingsVisible="True"
             Visibility="Collapsed">
 
             <NavigationView.MenuItems>
