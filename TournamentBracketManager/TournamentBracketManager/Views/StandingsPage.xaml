@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TournamentBracketManager.Views.StandingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Grid Padding="{StaticResource PagePadding}" RowSpacing="12">
+        <Grid.ChildrenTransitions>
+            <TransitionCollection>
+                <EntranceThemeTransition FromVerticalOffset="40" />
+            </TransitionCollection>
+        </Grid.ChildrenTransitions>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="220" />
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" Text="Standings"
+                   Style="{StaticResource TitleLargeTextBlockStyle}" />
+
+        <!-- Tournament selector -->
+        <ComboBox x:Name="TournamentCombo" Grid.Row="1"
+                  Header="Select Tournament" Width="320"
+                  SelectionChanged="TournamentCombo_Changed"
+                  DisplayMemberPath="Name" />
+
+        <!-- Loading / Error -->
+        <ProgressRing x:Name="LoadingRing" Grid.Row="2" IsActive="False"
+                      HorizontalAlignment="Left" Width="28" Height="28" />
+        <TextBlock x:Name="ErrorText" Grid.Row="2"
+                   Foreground="{StaticResource DangerBrush}"
+                   Visibility="Collapsed" TextWrapping="Wrap" />
+
+        <!-- Standings Table — scrollable card -->
+        <Border Grid.Row="3"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                CornerRadius="{StaticResource CardCornerRadius}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1" Padding="16">
+            <Grid RowSpacing="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Column header row -->
+                <Grid Grid.Row="0" Padding="12,0,12,8"
+                      BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                      BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="44" />
+                        <ColumnDefinition Width="52" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="#"   FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="Team" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Grid.Column="2" Text="P"   FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="3" Text="W"   FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="4" Text="D"   FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="5" Text="L"   FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="6" Text="Pts" FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="12" />
+                    <TextBlock Grid.Column="7" Text="±"   FontWeight="SemiBold" HorizontalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Grid>
+
+                <!-- Scrollable rows -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ListView x:Name="StandingsList"
+                              SelectionMode="None"
+                              IsItemClickEnabled="False">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="12,10" MinHeight="44">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="44" />
+                                        <ColumnDefinition Width="44" />
+                                        <ColumnDefinition Width="44" />
+                                        <ColumnDefinition Width="44" />
+                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="52" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Rank -->
+                                    <TextBlock Grid.Column="0" Text="{Binding Rank}"
+                                               HorizontalAlignment="Center"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               FontSize="13" />
+
+                                    <!-- Team Name -->
+                                    <TextBlock Grid.Column="1" Text="{Binding TeamName}"
+                                               FontWeight="SemiBold" FontSize="13"
+                                               TextTrimming="CharacterEllipsis" />
+
+                                    <!-- P -->
+                                    <TextBlock Grid.Column="2" Text="{Binding Played}"
+                                               HorizontalAlignment="Center" FontSize="13"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <!-- W -->
+                                    <TextBlock Grid.Column="3" Text="{Binding Wins}"
+                                               HorizontalAlignment="Center" FontSize="13"
+                                               Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" />
+                                    <!-- D -->
+                                    <TextBlock Grid.Column="4" Text="{Binding Draws}"
+                                               HorizontalAlignment="Center" FontSize="13"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <!-- L -->
+                                    <TextBlock Grid.Column="5" Text="{Binding Losses}"
+                                               HorizontalAlignment="Center" FontSize="13"
+                                               Foreground="{StaticResource DangerBrush}" />
+                                    <!-- Pts -->
+                                    <Border Grid.Column="6" CornerRadius="4"
+                                            Background="{StaticResource AppAccentBrush}"
+                                            Padding="6,2" HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Points}"
+                                                   FontWeight="Bold" FontSize="12"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center" />
+                                    </Border>
+                                    <!-- Diff -->
+                                    <TextBlock Grid.Column="7" Text="{Binding GoalDiff}"
+                                               HorizontalAlignment="Center" FontSize="13"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Wins Bar Chart (pure Canvas, no SkiaSharp) -->
+        <Border Grid.Row="4"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                CornerRadius="{StaticResource CardCornerRadius}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1" Padding="16" Margin="0,4,0,0">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Wins Distribution"
+                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <Canvas x:Name="WinsChart" Height="140" MinWidth="400" />
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>

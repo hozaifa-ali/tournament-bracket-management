@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TournamentBracketManager.Views.TournamentsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Grid Padding="{StaticResource PagePadding}" RowSpacing="16">
+        <Grid.ChildrenTransitions>
+            <TransitionCollection>
+                <EntranceThemeTransition FromVerticalOffset="40" />
+            </TransitionCollection>
+        </Grid.ChildrenTransitions>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="Tournaments"
+                       Style="{StaticResource TitleLargeTextBlockStyle}" />
+            <Button x:Name="AddButton" Content="+ New Tournament"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Click="AddButton_Click"
+                    VerticalAlignment="Center"
+                    Visibility="Collapsed" />
+        </StackPanel>
+
+        <ProgressRing x:Name="LoadingRing" Grid.Row="1" IsActive="False"
+                      HorizontalAlignment="Center" Width="32" Height="32" />
+
+        <TextBlock x:Name="ErrorText" Grid.Row="1"
+                   Foreground="{StaticResource DangerBrush}"
+                   Visibility="Collapsed" TextWrapping="Wrap" />
+
+        <!-- Tournament List -->
+        <ListView x:Name="TournamentList" Grid.Row="2"
+                  SelectionMode="Single"
+                  ItemClick="TournamentList_ItemClick"
+                  IsItemClickEnabled="True">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            CornerRadius="8" Padding="16"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="{Binding Name}"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}" />
+                                <TextBlock Text="{Binding Format}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Style="{StaticResource CaptionTextBlockStyle}" />
+                            </StackPanel>
+                            <Border Grid.Column="1" CornerRadius="4" Padding="8,4"
+                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Sport}" FontSize="12" />
+                            </Border>
+                            <Border Grid.Column="2" CornerRadius="4" Padding="8,4"
+                                    Background="{ThemeResource SubtleFillColorTertiaryBrush}"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Status}" FontSize="12" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

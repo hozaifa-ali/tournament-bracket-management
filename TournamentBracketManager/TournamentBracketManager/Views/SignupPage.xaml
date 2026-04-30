@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TournamentBracketManager.Views.SignupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
+        <Grid.ChildrenTransitions>
+            <TransitionCollection>
+                <EntranceThemeTransition FromVerticalOffset="60" />
+            </TransitionCollection>
+        </Grid.ChildrenTransitions>
+
+        <StackPanel Spacing="24">
+            <!-- App Logo / Title -->
+            <StackPanel HorizontalAlignment="Center" Spacing="8">
+                <FontIcon Glyph="&#xE7C1;" FontSize="48"
+                          Foreground="{StaticResource AppAccentBrush}" />
+                <TextBlock Text="Tournament Bracket Manager"
+                           Style="{StaticResource TitleTextBlockStyle}"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Create a new account"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Signup Card -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    CornerRadius="{StaticResource CardCornerRadius}"
+                    Padding="{StaticResource CardPadding}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <StackPanel Spacing="16">
+                    <TextBlock Text="Sign Up"
+                               Style="{StaticResource SubtitleTextBlockStyle}" />
+
+                    <TextBox x:Name="UsernameBox"
+                             Header="Username"
+                             PlaceholderText="Choose a username" />
+
+                    <PasswordBox x:Name="PasswordBox"
+                                 Header="Password"
+                                 PlaceholderText="Create a password" />
+
+                    <PasswordBox x:Name="ConfirmPasswordBox"
+                                 Header="Confirm Password"
+                                 PlaceholderText="Re-enter your password" />
+
+                    <InfoBar x:Name="StatusBar"
+                             IsOpen="False"
+                             IsClosable="True"
+                             Severity="Error"
+                             Title="Sign Up Failed" />
+
+                    <Button x:Name="CreateAccountButton"
+                            Content="Create Account"
+                            Style="{StaticResource AccentButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Click="CreateAccountButton_Click" />
+
+                    <ProgressRing x:Name="LoadingRing"
+                                  IsActive="False"
+                                  HorizontalAlignment="Center"
+                                  Width="32" Height="32" />
+
+                    <HyperlinkButton x:Name="BackToLoginButton"
+                                     Content="Already have an account? Sign In"
+                                     HorizontalAlignment="Center"
+                                     Click="BackToLoginButton_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- Footer -->
+            <TextBlock Text="Viewer role assigned automatically"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</Page>
