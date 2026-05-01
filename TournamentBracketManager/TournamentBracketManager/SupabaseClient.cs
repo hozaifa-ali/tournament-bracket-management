@@ -7,10 +7,16 @@ namespace TournamentBracketManager
     public static class SupabaseClientProvider
     {
         private static Supabase.Client? _client;
+        private static readonly System.Threading.SemaphoreSlim _semaphore = new System.Threading.SemaphoreSlim(1, 1);
 
         public static async Task<Supabase.Client> GetClientAsync()
         {
             if (_client != null) return _client;
+
+            await _semaphore.WaitAsync();
+            try
+            {
+                if (_client != null) return _client;
 
             // Read keys from appsettings.json (not hardcoded in code)
             var config = new ConfigurationBuilder()
@@ -31,5 +37,10 @@ namespace TournamentBracketManager
             await _client.InitializeAsync();
             return _client;
         }
+        finally
+        {
+            _semaphore.Release();
+        }
+    }
     }
 }

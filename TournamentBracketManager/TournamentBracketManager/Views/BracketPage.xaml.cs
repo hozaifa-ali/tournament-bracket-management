@@ -60,17 +60,22 @@ namespace TournamentBracketManager.Views
             DrawBracket();
         }
 
+        private bool _isDrawing = false;
+
         private async void DrawBracket()
         {
-            BracketCanvas.Children.Clear();
-            InfoText.Visibility = Visibility.Collapsed;
-            ErrorText.Visibility = Visibility.Collapsed;
-
-            var selected = TournamentCombo.SelectedItem as Tournament;
-            if (selected == null) return;
+            if (_isDrawing) return;
+            _isDrawing = true;
 
             try
             {
+                BracketCanvas.Children.Clear();
+                InfoText.Visibility = Visibility.Collapsed;
+                ErrorText.Visibility = Visibility.Collapsed;
+
+                var selected = TournamentCombo.SelectedItem as Tournament;
+                if (selected == null) return;
+
                 LoadingRing.IsActive = true;
 
                 var teamService = new TeamService();
@@ -105,6 +110,7 @@ namespace TournamentBracketManager.Views
             finally
             {
                 LoadingRing.IsActive = false;
+                _isDrawing = false;
             }
         }
 
@@ -151,12 +157,12 @@ namespace TournamentBracketManager.Views
             int col = 0;
             int row = 0;
 
-            var defaultCardBg = new SolidColorBrush(Windows.UI.Color.FromArgb(160, 30, 30, 30));
+            var defaultCardBg = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(160, 30, 30, 30));
             if (App.CurrentWindow?.Content is FrameworkElement fe && fe.RequestedTheme == ElementTheme.Light)
             {
-                defaultCardBg = new SolidColorBrush(Windows.UI.Color.FromArgb(200, 240, 240, 240));
+                defaultCardBg = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(200, 240, 240, 240));
             }
-            var borderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(50, 150, 150, 150));
+            var borderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(50, 150, 150, 150));
 
             // Expand canvas
             BracketCanvas.Width  = cols * (cardWidth + colSpacing) + 40;
@@ -210,13 +216,11 @@ namespace TournamentBracketManager.Views
                     // Add hover effects
                     border.PointerEntered += (s, e) => {
                         border.BorderThickness = new Thickness(2);
-                        var window = Microsoft.UI.Xaml.Window.Current;
-                        if (window?.CoreWindow != null) window.CoreWindow.PointerCursor = new Windows.UI.Core.CoreCursor(Windows.UI.Core.CoreCursorType.Hand, 1);
+                        this.ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Hand);
                     };
                     border.PointerExited += (s, e) => {
                         border.BorderThickness = new Thickness(1);
-                        var window = Microsoft.UI.Xaml.Window.Current;
-                        if (window?.CoreWindow != null) window.CoreWindow.PointerCursor = new Windows.UI.Core.CoreCursor(Windows.UI.Core.CoreCursorType.Arrow, 1);
+                        this.ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Arrow);
                     };
 
                     var cardGrid = new Grid();
@@ -227,13 +231,13 @@ namespace TournamentBracketManager.Views
                     // Highlight background for winner
                     if (teamAWon)
                     {
-                        var highlight = new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(40, 0, 120, 215)) };
+                        var highlight = new Border { Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(40, 0, 120, 215)) };
                         Grid.SetRow(highlight, 0);
                         cardGrid.Children.Add(highlight);
                     }
                     if (teamBWon)
                     {
-                        var highlight = new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(40, 0, 120, 215)) };
+                        var highlight = new Border { Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(40, 0, 120, 215)) };
                         Grid.SetRow(highlight, 2);
                         cardGrid.Children.Add(highlight);
                     }
@@ -331,12 +335,12 @@ namespace TournamentBracketManager.Views
             int colIndex = 0;
             var prevPositions = new List<double>();
 
-            var defaultCardBg = new SolidColorBrush(Windows.UI.Color.FromArgb(160, 30, 30, 30));
+            var defaultCardBg = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(160, 30, 30, 30));
             if (App.CurrentWindow?.Content is FrameworkElement fe && fe.RequestedTheme == ElementTheme.Light)
             {
-                defaultCardBg = new SolidColorBrush(Windows.UI.Color.FromArgb(200, 240, 240, 240));
+                defaultCardBg = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(200, 240, 240, 240));
             }
-            var borderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(50, 150, 150, 150));
+            var borderBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(50, 150, 150, 150));
 
             foreach (int roundNum in roundNumbers)
             {
@@ -382,13 +386,11 @@ namespace TournamentBracketManager.Views
                     // Add hover effects
                     border.PointerEntered += (s, e) => {
                         border.BorderThickness = new Thickness(2);
-                        var window = Microsoft.UI.Xaml.Window.Current;
-                        if (window?.CoreWindow != null) window.CoreWindow.PointerCursor = new Windows.UI.Core.CoreCursor(Windows.UI.Core.CoreCursorType.Hand, 1);
+                        this.ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Hand);
                     };
                     border.PointerExited += (s, e) => {
                         border.BorderThickness = new Thickness(1);
-                        var window = Microsoft.UI.Xaml.Window.Current;
-                        if (window?.CoreWindow != null) window.CoreWindow.PointerCursor = new Windows.UI.Core.CoreCursor(Windows.UI.Core.CoreCursorType.Arrow, 1);
+                        this.ProtectedCursor = Microsoft.UI.Input.InputSystemCursor.Create(Microsoft.UI.Input.InputSystemCursorShape.Arrow);
                     };
 
                     var cardGrid = new Grid();
@@ -399,13 +401,13 @@ namespace TournamentBracketManager.Views
                     // Highlight background for winner
                     if (teamAWon)
                     {
-                        var highlight = new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(40, 0, 120, 215)) };
+                        var highlight = new Border { Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(40, 0, 120, 215)) };
                         Grid.SetRow(highlight, 0);
                         cardGrid.Children.Add(highlight);
                     }
                     if (teamBWon)
                     {
-                        var highlight = new Border { Background = new SolidColorBrush(Windows.UI.Color.FromArgb(40, 0, 120, 215)) };
+                        var highlight = new Border { Background = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(40, 0, 120, 215)) };
                         Grid.SetRow(highlight, 2);
                         cardGrid.Children.Add(highlight);
                     }
@@ -533,7 +535,7 @@ namespace TournamentBracketManager.Views
             var line = new Line
             {
                 X1 = x1, Y1 = y1, X2 = x2, Y2 = y2,
-                Stroke = highlighted ? new SolidColorBrush((Windows.UI.Color)Application.Current.Resources["SystemAccentColor"]) : new SolidColorBrush(Windows.UI.Color.FromArgb(100, 150, 150, 150)),
+                Stroke = highlighted ? new SolidColorBrush((Windows.UI.Color)Application.Current.Resources["SystemAccentColor"]) : new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(100, 150, 150, 150)),
                 StrokeThickness = highlighted ? 2.5 : 1.5
             };
             BracketCanvas.Children.Add(line);

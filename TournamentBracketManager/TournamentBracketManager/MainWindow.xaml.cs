@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Windowing;
 using TournamentBracketManager.Helpers;
 using TournamentBracketManager.Views;
@@ -14,8 +15,24 @@ namespace TournamentBracketManager
 
             // Extend content into title bar for immersive look
             ExtendsContentIntoTitleBar = true;
+            SetTitleBar(AppTitleBar);
 
-            // Set the window icon — use absolute path and guard against bad ico files
+            // Apply MicaBackdrop safely in code-behind (moved from XAML to prevent
+            // native compositor crash during XAML parsing)
+            try
+            {
+                SystemBackdrop = new MicaBackdrop
+                {
+                    Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt
+                };
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Log.Warning("MicaBackdrop failed, falling back: {Msg}", ex.Message);
+                // Graceful fallback — app still works without Mica
+            }
+
+            // Set the window icon
             try
             {
                 string iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");

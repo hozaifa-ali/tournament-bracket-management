@@ -63,10 +63,19 @@ namespace TournamentBracketManager.Views
             LoadFixtures();
         }
 
+        private bool _isLoading = false;
+
         private async void LoadFixtures()
         {
+            if (_isLoading) return;
+            _isLoading = true;
+
             var selected = TournamentCombo.SelectedItem as Tournament;
-            if (selected == null) return;
+            if (selected == null)
+            {
+                _isLoading = false;
+                return;
+            }
 
             try
             {
@@ -87,13 +96,21 @@ namespace TournamentBracketManager.Views
             finally
             {
                 LoadingRing.IsActive = false;
+                _isLoading = false;
             }
         }
 
         private async void GenerateButton_Click(object sender, RoutedEventArgs e)
         {
+            if (_isLoading) return;
+            _isLoading = true;
+
             var selected = TournamentCombo.SelectedItem as Tournament;
-            if (selected == null) return;
+            if (selected == null)
+            {
+                _isLoading = false;
+                return;
+            }
 
             try
             {
@@ -105,6 +122,8 @@ namespace TournamentBracketManager.Views
                 if (teams.Count < 2)
                 {
                     ShowNotification("Warning", "Need at least 2 teams to generate fixtures.", InfoBarSeverity.Warning);
+                    LoadingRing.IsActive = false;
+                    _isLoading = false;
                     return;
                 }
 
@@ -133,6 +152,7 @@ namespace TournamentBracketManager.Views
             finally
             {
                 LoadingRing.IsActive = false;
+                _isLoading = false;
             }
         }
 

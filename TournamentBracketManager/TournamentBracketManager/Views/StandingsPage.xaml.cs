@@ -145,9 +145,9 @@ namespace TournamentBracketManager.Views
 
             WinsChart.Width = totalWidth < 400 ? 400 : totalWidth;
 
-            var accentBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 108, 92, 231));
-            var dimBrush    = new SolidColorBrush(Windows.UI.Color.FromArgb(50, 150, 150, 150));
-            var textBrush   = new SolidColorBrush(Windows.UI.Color.FromArgb(180, 200, 200, 200));
+            var accentBrush = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 108, 92, 231));
+            var dimBrush    = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(50, 150, 150, 150));
+            var textBrush   = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(180, 200, 200, 200));
 
             int index = 0;
             foreach (var row in rows)
@@ -207,7 +207,7 @@ namespace TournamentBracketManager.Views
             {
                 X1 = 0, Y1 = chartHeight,
                 X2 = WinsChart.Width, Y2 = chartHeight,
-                Stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(50, 200, 200, 200)),
+                Stroke = new SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(50, 200, 200, 200)),
                 StrokeThickness = 1
             };
             WinsChart.Children.Add(baseline);

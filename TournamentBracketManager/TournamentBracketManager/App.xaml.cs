@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using System;
 using TournamentBracketManager.Helpers;
 
 namespace TournamentBracketManager
@@ -17,9 +18,27 @@ namespace TournamentBracketManager
 
         protected override void OnLaunched(LaunchActivatedEventArgs args)
         {
+            // Catch all unhandled exceptions to prevent silent crashes
+            this.UnhandledException += (sender, e) =>
+            {
+                AppLogger.Log.Fatal(e.Exception, "UNHANDLED EXCEPTION: {Message}", e.Message);
+                Serilog.Log.CloseAndFlush();
+                e.Handled = true; // Prevents immediate termination so the log can flush
+            };
+
             AppLogger.Log.Information("Main window launching");
-            CurrentWindow = new MainWindow();
-            CurrentWindow.Activate();
+
+            try
+            {
+                CurrentWindow = new MainWindow();
+                CurrentWindow.Activate();
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Log.Fatal(ex, "Failed to create/activate MainWindow");
+                Serilog.Log.CloseAndFlush();
+                throw;
+            }
         }
     }
 }

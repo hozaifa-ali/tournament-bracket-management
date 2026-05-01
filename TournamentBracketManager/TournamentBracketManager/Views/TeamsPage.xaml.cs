@@ -123,13 +123,8 @@ namespace TournamentBracketManager.Views
             {
                 SelectedTeam = team;
 
-                // Prepare connected animation
-                var container = TeamList.ContainerFromItem(e.ClickedItem) as ListViewItem;
-                if (container != null)
-                {
-                    Microsoft.UI.Xaml.Media.Animation.ConnectedAnimationService.GetForCurrentView()
-                        .PrepareToAnimate("ForwardConnectedAnimation", container);
-                }
+                // Note: ConnectedAnimation is not supported in WinUI 3 Desktop
+                // (GetForCurrentView() is a UWP-only API that causes heap corruption)
 
                 Frame.Navigate(typeof(PlayersPage));
             }

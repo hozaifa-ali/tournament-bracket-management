@@ -59,9 +59,20 @@ namespace TournamentBracketManager.Views
             _refreshTimer.Stop();
         }
 
+        private bool _isRefreshing = false;
+
         private async void RefreshTimer_Tick(object? sender, object e)
         {
-            await LoadScoreboards();
+            if (_isRefreshing) return;
+            _isRefreshing = true;
+            try
+            {
+                await LoadScoreboards();
+            }
+            finally
+            {
+                _isRefreshing = false;
+            }
         }
 
         private async void LoadData()
@@ -82,9 +93,12 @@ namespace TournamentBracketManager.Views
                     if (t.Status == "Upcoming") upcoming++;
                 }
 
-                TotalCount.Text = total.ToString();
-                OngoingCount.Text = ongoing.ToString();
-                UpcomingCount.Text = upcoming.ToString();
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    TotalCount.Text = total.ToString();
+                    OngoingCount.Text = ongoing.ToString();
+                    UpcomingCount.Text = upcoming.ToString();
+                });
 
                 // Load team names for mapping UUIDs
                 var client = await SupabaseClientProvider.GetClientAsync();
@@ -106,8 +120,11 @@ namespace TournamentBracketManager.Views
             }
             finally
             {
-                SkeletonGrid.Visibility = Visibility.Collapsed;
-                ContentPanel.Visibility = Visibility.Visible;
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    SkeletonGrid.Visibility = Visibility.Collapsed;
+                    ContentPanel.Visibility = Visibility.Visible;
+                });
             }
         }
 
@@ -168,7 +185,11 @@ namespace TournamentBracketManager.Views
                         TeamBScore = scoreB
                     });
                 }
-                RecentResultsList.ItemsSource = resultVMs;
+                
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    RecentResultsList.ItemsSource = resultVMs;
+                });
 
                 var fixtureVMs = new List<FixtureViewModel>();
                 foreach (var f in upcomingFixtures)
@@ -182,7 +203,11 @@ namespace TournamentBracketManager.Views
                         MatchDate = f.MatchDate ?? "TBD"
                     });
                 }
-                UpcomingMatchesList.ItemsSource = fixtureVMs;
+
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    UpcomingMatchesList.ItemsSource = fixtureVMs;
+                });
             }
             catch (Exception ex)
             {

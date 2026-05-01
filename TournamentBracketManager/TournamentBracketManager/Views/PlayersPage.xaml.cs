@@ -28,14 +28,8 @@ namespace TournamentBracketManager.Views
             if (_team != null)
             {
                 HeaderText.Text = _team.Name + " — Players";
-                
-                // Play connected animation
-                var animation = Microsoft.UI.Xaml.Media.Animation.ConnectedAnimationService.GetForCurrentView()
-                    .GetAnimation("ForwardConnectedAnimation");
-                if (animation != null)
-                {
-                    animation.TryStart(HeaderText);
-                }
+                // Note: ConnectedAnimation is not supported in WinUI 3 Desktop
+                // (GetForCurrentView() is a UWP-only API that causes heap corruption)
             }
 
             // Admin can always add; Captain can add to own team only
