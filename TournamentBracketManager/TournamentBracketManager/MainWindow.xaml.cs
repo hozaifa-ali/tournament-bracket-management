@@ -42,7 +42,8 @@ namespace TournamentBracketManager
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 
-            // Apply MicaAlt safely
+            // DISABLED FOR STABILITY
+            /*
             try
             {
                 SystemBackdrop = new MicaBackdrop
@@ -70,6 +71,7 @@ namespace TournamentBracketManager
             {
                 AppLogger.Log.Warning("Could not set window icon: {Msg}", ex.Message);
             }
+            */
 
             // Start on the login page
             LoginFrame.Navigate(typeof(LoginPage));
