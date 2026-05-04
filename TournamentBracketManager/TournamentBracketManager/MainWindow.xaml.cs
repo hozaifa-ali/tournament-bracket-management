@@ -18,9 +18,6 @@ namespace TournamentBracketManager
 
             // Handle Activated to do one-time window setup
             this.Activated += MainWindow_Activated;
-
-            // Start on the login page
-            LoginFrame.Navigate(typeof(LoginPage));
         }
 
         private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
@@ -33,6 +30,9 @@ namespace TournamentBracketManager
             this.DispatcherQueue.TryEnqueue(() =>
             {
                 InitializeWindowSettings();
+                
+                // Start on the login page safely after activation
+                LoginFrame.Navigate(typeof(LoginPage));
             });
         }
 
