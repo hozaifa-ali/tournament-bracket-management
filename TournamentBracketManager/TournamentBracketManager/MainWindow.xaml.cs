@@ -42,8 +42,7 @@ namespace TournamentBracketManager
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 
-            // DISABLED FOR STABILITY
-            /*
+            // Restore MicaAlt now that startup is stable
             try
             {
                 SystemBackdrop = new MicaBackdrop
@@ -51,11 +50,9 @@ namespace TournamentBracketManager
                     Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt
                 };
             }
-            catch (Exception)
-            {
-            }
+            catch { }
 
-            // Set the window icon
+            // Restore the window icon safely
             try
             {
                 string iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
@@ -67,11 +64,7 @@ namespace TournamentBracketManager
                     appWindow.SetIcon(iconPath);
                 }
             }
-            catch (Exception ex)
-            {
-                AppLogger.Log.Warning("Could not set window icon: {Msg}", ex.Message);
-            }
-            */
+            catch { }
 
             // Start on the login page
             LoginFrame.Navigate(typeof(LoginPage));
