@@ -200,7 +200,7 @@ namespace TournamentBracketManager.Views
                     fixtureVMs.Add(new FixtureViewModel
                     {
                         MatchName = $"{taName} vs {tbName}",
-                        MatchDate = f.MatchDate ?? "TBD"
+                        MatchDate = f.FormattedDate
                     });
                 }
 

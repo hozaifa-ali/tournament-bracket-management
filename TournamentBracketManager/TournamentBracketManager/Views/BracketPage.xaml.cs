@@ -196,8 +196,8 @@ namespace TournamentBracketManager.Views
                     if (fixture.TeamAId != null && nameMap.ContainsKey(fixture.TeamAId)) teamAName = nameMap[fixture.TeamAId];
                     if (fixture.TeamBId != null && nameMap.ContainsKey(fixture.TeamBId)) teamBName = nameMap[fixture.TeamBId];
 
-                    string scoreA = result != null && result.EscoreA.HasValue ? result.EscoreA.ToString() : "-";
-                    string scoreB = result != null && result.EscoreB.HasValue ? result.EscoreB.ToString() : "-";
+                    string scoreA = (result != null && result.EscoreA.HasValue) ? result.EscoreA.ToString() ?? "-" : "-";
+                    string scoreB = (result != null && result.EscoreB.HasValue) ? result.EscoreB.ToString() ?? "-" : "-";
                     bool teamAWon = result != null && result.WinnerId == fixture.TeamAId;
                     bool teamBWon = result != null && result.WinnerId == fixture.TeamBId;
 
@@ -366,8 +366,8 @@ namespace TournamentBracketManager.Views
                     bool isCompleted = fixture.Status == "Completed";
                     Result? result = fixture.Id != null && resultMap.ContainsKey(fixture.Id) ? resultMap[fixture.Id] : null;
 
-                    string scoreA = result != null && result.EscoreA.HasValue ? result.EscoreA.ToString() : "-";
-                    string scoreB = result != null && result.EscoreB.HasValue ? result.EscoreB.ToString() : "-";
+                    string scoreA = (result != null && result.EscoreA.HasValue) ? result.EscoreA.ToString() ?? "-" : "-";
+                    string scoreB = (result != null && result.EscoreB.HasValue) ? result.EscoreB.ToString() ?? "-" : "-";
                     bool teamAWon = result != null && result.WinnerId == fixture.TeamAId;
                     bool teamBWon = result != null && result.WinnerId == fixture.TeamBId;
 

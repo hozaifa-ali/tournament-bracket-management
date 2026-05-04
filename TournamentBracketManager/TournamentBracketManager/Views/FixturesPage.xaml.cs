@@ -25,7 +25,8 @@ namespace TournamentBracketManager.Views
 
             if (SessionManager.IsAdmin())
             {
-                GenerateButton.Visibility = Visibility.Visible;
+                AdminGenerationPanel.Visibility = Visibility.Visible;
+                StartDatePicker.Date = DateTimeOffset.Now;
             }
 
             LoadTournaments();
@@ -60,6 +61,14 @@ namespace TournamentBracketManager.Views
 
         private void TournamentCombo_Changed(object sender, SelectionChangedEventArgs e)
         {
+            var selected = TournamentCombo.SelectedItem as Tournament;
+            if (selected != null && !string.IsNullOrEmpty(selected.StartDate))
+            {
+                if (DateTimeOffset.TryParse(selected.StartDate, out DateTimeOffset dto))
+                {
+                    StartDatePicker.Date = dto;
+                }
+            }
             LoadFixtures();
         }
 
@@ -87,6 +96,18 @@ namespace TournamentBracketManager.Views
 
                 var fixtureService = new FixtureService();
                 List<Fixture> fixtures = await fixtureService.GetByTournamentAsync(selected.Id!);
+
+                // Resolve names
+                foreach (var f in fixtures)
+                {
+                    foreach (var t in _teams)
+                    {
+                        if (t.Id == f.TeamAId) f.TeamAName = t.Name ?? "Team A";
+                        if (t.Id == f.TeamBId) f.TeamBName = t.Name ?? "Team B";
+                    }
+                    f.SportName = selected.Sport ?? "Sport";
+                }
+
                 FixtureList.ItemsSource = fixtures;
             }
             catch (Exception ex)
@@ -127,14 +148,22 @@ namespace TournamentBracketManager.Views
                     return;
                 }
 
+                // Get date and interval from UI
+                DateTimeOffset startDate = StartDatePicker.Date ?? DateTimeOffset.Now;
+                int interval = 1;
+                if (IntervalCombo.SelectedItem is ComboBoxItem item && item.Tag != null)
+                {
+                    int.TryParse(item.Tag.ToString(), out interval);
+                }
+
                 List<Fixture> fixtures;
                 if (selected.Format == "RoundRobin")
                 {
-                    fixtures = FormatHelper.GenerateRoundRobin(selected.Id!, teams);
+                    fixtures = FormatHelper.GenerateRoundRobin(selected.Id!, teams, startDate, interval);
                 }
                 else
                 {
-                    fixtures = FormatHelper.GenerateSingleElimination(selected.Id!, teams);
+                    fixtures = FormatHelper.GenerateSingleElimination(selected.Id!, teams, startDate, interval);
                 }
 
                 var fixtureService = new FixtureService();
@@ -168,8 +197,12 @@ namespace TournamentBracketManager.Views
             var selected = TournamentCombo.SelectedItem as Tournament;
             if (selected == null) return;
 
+            // List to hold player stats entered in sub-dialog
+            var playerStatService = new PlayerStatService();
+            List<PlayerStat> matchPlayerStats = await playerStatService.GetByFixtureAsync(fixture.Id!);
+
             // Build sport-specific result dialog
-            var panel = new StackPanel { Spacing = 12 };
+            var panel = new StackPanel { Spacing = 12, Padding = new Thickness(0, 0, 24, 0) };
 
             // Find team names
             string teamAName = fixture.TeamAId ?? "Team A";
@@ -224,6 +257,59 @@ namespace TournamentBracketManager.Views
             panel.Children.Add(fieldA2);
             panel.Children.Add(fieldB2);
 
+            // Fetch players for both teams
+            var playerService = new PlayerService();
+            var teamA_Players = await playerService.GetByTeamAsync(fixture.TeamAId!);
+            var teamB_Players = await playerService.GetByTeamAsync(fixture.TeamBId!);
+
+            // Function to build player stat rows
+            var buildPlayerRows = new Func<List<Player>, StackPanel>((players) =>
+            {
+                var pPanel = new StackPanel { Spacing = 8 };
+                foreach (var player in players)
+                {
+                    var row = new Grid();
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(70) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(70) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    row.ColumnSpacing = 8;
+
+                    var name = new TextBlock { Text = player.Name, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 };
+                    Grid.SetColumn(name, 0);
+
+                    PlayerStat? existing = null;
+                    foreach (var s in matchPlayerStats) if (s.PlayerId == player.Id) existing = s;
+
+                    NumberBox nb1 = new NumberBox { Value = 0, SmallChange = 1, FontSize = 12 };
+                    NumberBox nb2 = new NumberBox { Value = 0, SmallChange = 1, FontSize = 12 };
+
+                    if (selected.Sport == "Football") { nb1.Value = existing?.GoalsScored ?? 0; nb2.Value = existing?.Assists ?? 0; }
+                    else if (selected.Sport == "Cricket") { nb1.Value = existing?.RunsScored ?? 0; nb2.Value = existing?.WicketsTaken ?? 0; }
+                    else { nb1.Value = existing?.Kills ?? 0; nb2.Value = existing?.Deaths ?? 0; }
+
+                    Grid.SetColumn(nb1, 1); Grid.SetColumn(nb2, 2);
+                    var mvpCheck = new CheckBox { IsChecked = existing?.IsMvp ?? false, VerticalAlignment = VerticalAlignment.Center };
+                    Grid.SetColumn(mvpCheck, 3);
+
+                    row.Children.Add(name); row.Children.Add(nb1); row.Children.Add(nb2); row.Children.Add(mvpCheck);
+                    row.Tag = player.Id;
+                    pPanel.Children.Add(row);
+                }
+                return pPanel;
+            });
+
+            // Add Player Stats Expanders
+            var expanderA = new Expander { Header = teamAName + " — Player Stats", HorizontalAlignment = HorizontalAlignment.Stretch };
+            var scrollA = new ScrollViewer { Content = buildPlayerRows(teamA_Players), MaxHeight = 200 };
+            expanderA.Content = scrollA;
+            panel.Children.Add(expanderA);
+
+            var expanderB = new Expander { Header = teamBName + " — Player Stats", HorizontalAlignment = HorizontalAlignment.Stretch };
+            var scrollB = new ScrollViewer { Content = buildPlayerRows(teamB_Players), MaxHeight = 200 };
+            expanderB.Content = scrollB;
+            panel.Children.Add(expanderB);
+
             // Winner selection
             var winnerRadio = new RadioButtons { Header = "Winner" };
             winnerRadio.Items.Add(teamAName + " Wins");
@@ -245,7 +331,7 @@ namespace TournamentBracketManager.Views
             var dialog = new ContentDialog
             {
                 Title = "Enter Result",
-                Content = new ScrollViewer { Content = panel, MaxHeight = 500 },
+                Content = new ScrollViewer { Content = panel, MaxHeight = 600, MinWidth = 450 },
                 PrimaryButtonText = "Submit",
                 CloseButtonText = "Cancel",
                 DefaultButton = ContentDialogButton.Primary,
@@ -316,7 +402,43 @@ namespace TournamentBracketManager.Views
                     {
                         await resultService.InsertAsync(result);
                     }
-                    ShowNotification("Success", "Result saved successfully.", InfoBarSeverity.Success);
+
+                    // Save player stats (Gathered from the Expanders in the panel)
+                    var allStatsToSave = new List<PlayerStat>();
+                    var processExpander = new Action<Expander>((ex) =>
+                    {
+                        var scroll = ex.Content as ScrollViewer;
+                        var pPanel = scroll?.Content as StackPanel;
+                        if (pPanel != null)
+                        {
+                            foreach (var child in pPanel.Children)
+                            {
+                                if (child is Grid row && row.Tag is string playerId)
+                                {
+                                    var stat = new PlayerStat { FixtureId = fixture.Id, PlayerId = playerId };
+                                    var n1 = row.Children[1] as NumberBox;
+                                    var n2 = row.Children[2] as NumberBox;
+                                    var mvp = row.Children[3] as CheckBox;
+
+                                    if (selected.Sport == "Football") { stat.GoalsScored = (int)n1!.Value; stat.Assists = (int)n2!.Value; }
+                                    else if (selected.Sport == "Cricket") { stat.RunsScored = (int)n1!.Value; stat.WicketsTaken = (int)n2!.Value; }
+                                    else { stat.Kills = (int)n1!.Value; stat.Deaths = (int)n2!.Value; }
+                                    stat.IsMvp = mvp!.IsChecked == true;
+                                    allStatsToSave.Add(stat);
+                                }
+                            }
+                        }
+                    });
+
+                    processExpander(expanderA);
+                    processExpander(expanderB);
+
+                    foreach (var ps in allStatsToSave)
+                    {
+                        await playerStatService.UpsertAsync(ps);
+                    }
+
+                    ShowNotification("Success", "Result and player stats saved successfully.", InfoBarSeverity.Success);
                     LoadFixtures();
                 }
                 catch (Exception ex)

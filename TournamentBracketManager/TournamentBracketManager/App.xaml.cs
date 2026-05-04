@@ -10,14 +10,14 @@ namespace TournamentBracketManager
 
         public App()
         {
-            // Initialize file logger before anything else
-            AppLogger.Initialize();
-
             InitializeComponent();
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs args)
         {
+            // Initialize file logger
+            AppLogger.Initialize();
+
             // Catch all unhandled exceptions to prevent silent crashes
             this.UnhandledException += (sender, e) =>
             {

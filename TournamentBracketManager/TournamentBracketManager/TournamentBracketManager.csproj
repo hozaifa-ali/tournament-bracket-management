@@ -8,10 +8,19 @@
     <Platforms>x86;x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
     <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <AppxPackage>false</AppxPackage>
+    <GenerateAppxPackageOnBuild>false</GenerateAppxPackageOnBuild>
+    <_GenerateAppxPackageRecipeFile>false</_GenerateAppxPackageRecipeFile>
+    <!-- Custom Program.cs required for stable unpackaged bootstrapper initialization -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
-    <!-- Stable SDK required because .NET 10 preview doesn't ship compatible Windows SDK refs -->
     <WindowsSdkPackageVersion>10.0.26100.84</WindowsSdkPackageVersion>
   </PropertyGroup>
 
@@ -38,18 +47,15 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.240829007" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
     <PackageReference Include="Supabase" Version="1.1.1" />
-    <!-- LiveChartsCore removed — was causing native SkiaSharp crash (0xc0000374) -->
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-    <!-- Logging -->
     <PackageReference Include="Serilog" Version="4.1.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
   </ItemGroup>
 
   <PropertyGroup>
     <PublishReadyToRun>False</PublishReadyToRun>
-    <!-- IL Trimming DISABLED: incompatible with Supabase/Serilog/WinUI3 reflection -->
     <PublishTrimmed>False</PublishTrimmed>
   </PropertyGroup>
 </Project>

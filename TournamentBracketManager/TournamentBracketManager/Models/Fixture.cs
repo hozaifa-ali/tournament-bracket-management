@@ -71,5 +71,24 @@ namespace TournamentBracketManager.Models
 
         public bool GetIsBye() { return _isBye; }
         public void SetIsBye(bool value) { _isBye = value; }
+
+        // UI Display Helpers (Not stored in DB)
+        public string TeamAName { get; set; } = "Team A";
+        public string TeamBName { get; set; } = "Team B";
+        public string SportName { get; set; } = "Cricket";
+        public string DisplayName => IsBye ? $"{TeamAName} (BYE)" : $"{TeamAName} VS {TeamBName}";
+
+        public string FormattedDate
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(MatchDate)) return "TBD";
+                if (DateTime.TryParse(MatchDate, out DateTime dt))
+                {
+                    return dt.ToString("ddd, MMM d, yyyy");
+                }
+                return MatchDate;
+            }
+        }
     }
 }

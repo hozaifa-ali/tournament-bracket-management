@@ -23,15 +23,28 @@
                    Style="{StaticResource TitleLargeTextBlockStyle}" />
 
         <!-- Tournament selector + Generate button -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="20">
             <ComboBox x:Name="TournamentCombo" Header="Select Tournament"
-                      Width="300" SelectionChanged="TournamentCombo_Changed"
+                      Width="250" SelectionChanged="TournamentCombo_Changed"
                       DisplayMemberPath="Name" />
-            <Button x:Name="GenerateButton" Content="Generate Fixtures"
-                    Style="{StaticResource AccentButtonStyle}"
-                    Click="GenerateButton_Click"
-                    VerticalAlignment="Bottom"
-                    Visibility="Collapsed" />
+            
+            <StackPanel x:Name="AdminGenerationPanel" Orientation="Horizontal" Spacing="16" Visibility="Collapsed">
+                <CalendarDatePicker x:Name="StartDatePicker" Header="Start Date" Width="200"
+                                  PlaceholderText="Pick a date" />
+                
+                <ComboBox x:Name="IntervalCombo" Header="Match Interval" Width="180">
+                    <ComboBoxItem Content="Daily" Tag="1" IsSelected="True" />
+                    <ComboBoxItem Content="Every 2 Days" Tag="2" />
+                    <ComboBoxItem Content="Every 3 Days" Tag="3" />
+                    <ComboBoxItem Content="Weekly" Tag="7" />
+                    <ComboBoxItem Content="Bi-weekly" Tag="14" />
+                </ComboBox>
+
+                <Button x:Name="GenerateButton" Content="Generate Fixtures"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Click="GenerateButton_Click"
+                        VerticalAlignment="Bottom" />
+            </StackPanel>
         </StackPanel>
 
         <ProgressRing x:Name="LoadingRing" Grid.Row="2" IsActive="False"
@@ -69,15 +82,29 @@
                                            Foreground="White" FontWeight="Bold"
                                            FontSize="12" />
                             </Border>
-                            <TextBlock Grid.Column="1" x:Name="MatchText"
-                                       VerticalAlignment="Center"
-                                       Style="{StaticResource BodyTextBlockStyle}"
-                                       Text="{Binding TeamAId}" />
-                            <Border Grid.Column="2" CornerRadius="4"
-                                    Padding="8,4"
-                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                                <TextBlock Text="{Binding Status}" FontSize="12" />
-                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="MatchText"
+                                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                                           Text="{Binding DisplayName}" />
+                                <TextBlock Text="{Binding FormattedDate}" 
+                                           FontSize="11" 
+                                           Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                            </StackPanel>
+                            
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <!-- Sport Badge -->
+                                <Border CornerRadius="4" Padding="8,4"
+                                        Background="{ThemeResource SystemControlBackgroundAccentBrush}"
+                                        Opacity="0.8">
+                                    <TextBlock Text="{Binding SportName}" FontSize="10" Foreground="White" FontWeight="SemiBold" />
+                                </Border>
+
+                                <!-- Status Badge -->
+                                <Border CornerRadius="4" Padding="8,4"
+                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                    <TextBlock Text="{Binding Status}" FontSize="12" />
+                                </Border>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </DataTemplate>
