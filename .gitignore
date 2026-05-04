@@ -38,3 +38,7 @@ Desktop.ini
 # ── Secrets (never commit your real keys) ──
 appsettings.json
 update_runs.py
+
+# ── Installer and Publish Outputs ──
+Installer/Output/
+publish/
