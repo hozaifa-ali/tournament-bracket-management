@@ -15,28 +15,17 @@ namespace TournamentBracketManager
 
         protected override void OnLaunched(LaunchActivatedEventArgs args)
         {
-            // Initialize file logger
+            // Restore logging for production
             AppLogger.Initialize();
-
-            // Catch all unhandled exceptions to prevent silent crashes
-            this.UnhandledException += (sender, e) =>
-            {
-                AppLogger.Log.Fatal(e.Exception, "UNHANDLED EXCEPTION: {Message}", e.Message);
-                Serilog.Log.CloseAndFlush();
-                e.Handled = true; // Prevents immediate termination so the log can flush
-            };
-
-            AppLogger.Log.Information("Main window launching");
 
             try
             {
                 CurrentWindow = new MainWindow();
                 CurrentWindow.Activate();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                AppLogger.Log.Fatal(ex, "Failed to create/activate MainWindow");
-                Serilog.Log.CloseAndFlush();
+                // Last resort fallback
                 throw;
             }
         }

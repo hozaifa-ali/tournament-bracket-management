@@ -13,16 +13,13 @@ namespace TournamentBracketManager.Helpers
         public static void Initialize()
         {
             string logDir;
-            try
-            {
-                // MSIX packaged apps have a writable local folder
-                logDir = System.IO.Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "logs");
-            }
-            catch
-            {
-                // Fallback for unpackaged apps
-                logDir = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "TournamentBracketManager", "logs");
-            }
+            
+            // For unpackaged apps, ApplicationData.Current throws an exception.
+            // We use the local app data folder directly to avoid unnecessary WinRT calls during startup.
+            logDir = System.IO.Path.Combine(
+                System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), 
+                "TournamentBracketManager", 
+                "logs");
 
             string logFile = System.IO.Path.Combine(logDir, "app-.log");
 

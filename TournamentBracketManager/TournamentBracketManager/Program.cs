@@ -9,37 +9,29 @@ namespace TournamentBracketManager
 {
     public static class Program
     {
-        [DllImport("Microsoft.ui.xaml.dll")]
-        private static extern void XamlCheckProcessRequirements();
-
         [STAThread]
         static void Main(string[] args)
         {
             ComWrappersSupport.InitializeComWrappers();
 
+            // Self-Contained Unpackaged initialization logic
+            // This avoids the "Runtime Required" popup by not using the default bootstrapper
             try
             {
-                // This is required for unpackaged WinUI 3 apps to ensure the process meets XAML requirements
-                XamlCheckProcessRequirements();
-
                 Application.Start((p) =>
                 {
                     var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
                     SynchronizationContext.SetSynchronizationContext(context);
                     new App();
                 });
+
+                // Force exit once the application loop ends
+                Environment.Exit(0);
             }
             catch (Exception ex)
             {
-                // If it crashes before the UI can even start, show a native Win32 MessageBox
-                // This is the ONLY way to see errors on machines without a debugger
-                string message = $"A fatal error occurred during startup:\n\n{ex.Message}\n\n{ex.StackTrace}";
-                if (ex.InnerException != null)
-                {
-                    message += $"\n\nInner Exception: {ex.InnerException.Message}";
-                }
-                
-                MessageBox(IntPtr.Zero, message, "Tournament Bracket Manager - Startup Error", 0x00000010);
+                // Fallback for extreme cases
+                MessageBox(IntPtr.Zero, ex.Message, "Fatal Error", 0x00000010);
             }
         }
 

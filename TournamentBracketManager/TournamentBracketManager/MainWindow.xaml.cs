@@ -4,21 +4,45 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Windowing;
 using TournamentBracketManager.Helpers;
 using TournamentBracketManager.Views;
+using System;
 
 namespace TournamentBracketManager
 {
     public sealed partial class MainWindow : Window
     {
+        private bool _isInitialized = false;
+
         public MainWindow()
         {
             InitializeComponent();
 
+            // Handle Activated to do one-time window setup
+            this.Activated += MainWindow_Activated;
+
+            // Start on the login page
+            LoginFrame.Navigate(typeof(LoginPage));
+        }
+
+        private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
+        {
+            if (_isInitialized) return;
+            _isInitialized = true;
+
+            // Perform window setup after a tiny delay to ensure the native window 
+            // is fully visually stable, preventing heap corruption (0xc0000374)
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                InitializeWindowSettings();
+            });
+        }
+
+        private void InitializeWindowSettings()
+        {
             // Extend content into title bar for immersive look
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 
-            // Apply MicaBackdrop safely in code-behind (moved from XAML to prevent
-            // native compositor crash during XAML parsing)
+            // Apply MicaAlt safely
             try
             {
                 SystemBackdrop = new MicaBackdrop
@@ -26,10 +50,8 @@ namespace TournamentBracketManager
                     Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt
                 };
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                AppLogger.Log.Warning("MicaBackdrop failed, falling back: {Msg}", ex.Message);
-                // Graceful fallback — app still works without Mica
             }
 
             // Set the window icon
