@@ -21,6 +21,11 @@ namespace TournamentBracketManager.Helpers
                 "TournamentBracketManager", 
                 "logs");
 
+            if (!System.IO.Directory.Exists(logDir))
+            {
+                System.IO.Directory.CreateDirectory(logDir);
+            }
+
             string logFile = System.IO.Path.Combine(logDir, "app-.log");
 
             Serilog.Log.Logger = new LoggerConfiguration()
