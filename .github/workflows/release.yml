@@ -1,0 +1,125 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+env:
+  PROJECT: TournamentBracketManager\TournamentBracketManager\TournamentBracketManager.csproj
+  PUBLISH_DIR: publish
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [x64, x86]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Create appsettings.json
+        shell: pwsh
+        run: |
+          @{
+            Supabase = @{
+              Url     = "${{ secrets.SUPABASE_URL }}"
+              AnonKey = "${{ secrets.SUPABASE_ANON_KEY }}"
+            }
+          } | ConvertTo-Json -Depth 3 |
+            Set-Content "TournamentBracketManager\TournamentBracketManager\appsettings.json"
+
+      - name: Restore
+        run: dotnet restore ${{ env.PROJECT }}
+
+      # Publish WITHOUT -o flag so WinUI 3 MSBuild targets copy all native DLLs correctly
+      - name: Publish (self-contained ${{ matrix.arch }})
+        run: >
+          dotnet publish ${{ env.PROJECT }}
+          -c Release
+          -r win-${{ matrix.arch }}
+          --self-contained
+          -p:Platform=${{ matrix.arch }}
+
+      # Copy the publish output to a known location for Inno Setup
+      - name: Locate and copy publish output
+        shell: pwsh
+        run: |
+          $publishPath = Get-ChildItem -Path "TournamentBracketManager\TournamentBracketManager\bin" -Recurse -Directory -Filter "publish" | Select-Object -First 1
+          Write-Host "Found publish at: $($publishPath.FullName)"
+          Write-Host "Files: $((Get-ChildItem $publishPath.FullName -Recurse -File).Count)"
+          
+          # Verify critical DLLs exist
+          $exe = Join-Path $publishPath.FullName "TournamentBracketManager.exe"
+          $uiXaml = Get-ChildItem $publishPath.FullName -Filter "Microsoft.ui.xaml.dll" -Recurse
+          $bootstrap = Get-ChildItem $publishPath.FullName -Filter "Microsoft.WindowsAppRuntime.Bootstrap.dll" -Recurse
+          
+          Write-Host "EXE exists: $(Test-Path $exe)"
+          Write-Host "Microsoft.ui.xaml.dll found: $($uiXaml.Count -gt 0)"
+          Write-Host "Bootstrap.dll found: $($bootstrap.Count -gt 0)"
+          
+          # Copy to known publish/ folder for Inno Setup
+          if (Test-Path "publish") { Remove-Item "publish" -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path "publish" | Out-Null
+          Copy-Item -Path "$($publishPath.FullName)\*" -Destination "publish\" -Recurse -Force
+          
+          # Fix for WinUI 3 Unpackaged Publish Bug: Manually copy missing .pri and .xbf files
+          $binPath = Split-Path $publishPath.FullName -Parent
+          Get-ChildItem -Path $binPath -Include "*.pri", "*.xbf" -Recurse | Where-Object { $_.FullName -notmatch "\\publish\\" } | ForEach-Object {
+              $relPath = $_.FullName.Substring($binPath.Length + 1)
+              $destPath = Join-Path "publish" $relPath
+              $destDir = Split-Path $destPath -Parent
+              if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Force -Path $destDir | Out-Null }
+              Copy-Item -Path $_.FullName -Destination $destPath -Force
+          }
+
+      # ── Download runtime prerequisites ──
+
+      - name: Download VC++ Redistributable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "installer\redist"
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.${{ matrix.arch }}.exe" `
+            -OutFile "installer\redist\vc_redist.${{ matrix.arch }}.exe"
+
+      - name: Download Windows App SDK Runtime
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://aka.ms/windowsappsdk/1.8/latest/windowsappruntimeinstall-${{ matrix.arch }}.exe" `
+            -OutFile "installer\redist\windowsappruntimeinstall-${{ matrix.arch }}.exe"
+
+      # ── Release steps (only on version tags) ──
+
+      - name: Build Installer (Inno Setup)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DBuildArch=${{ matrix.arch }}" "installer\setup.iss"
+
+      - name: Upload Build Artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: TournamentBracketManager-Installer-${{ matrix.arch }}
+          path: installer\Output\*.exe
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer\Output\*.exe
+          generate_release_notes: true
+          draft: false
+          prerelease: false
