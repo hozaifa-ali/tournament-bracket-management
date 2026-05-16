@@ -109,6 +109,16 @@ Or open `projectUNI.slnx` in **Visual Studio 2022** and press F5.
 
 ---
 
+## 🙏 Acknowledgements
+
+- [Supabase](https://supabase.com) — open-source Firebase alternative powering the backend
+- [LiveChartsCore](https://livecharts.dev) — charting library for the wins distribution view
+- [Windows App SDK](https://github.com/microsoft/WindowsAppSDK) — WinUI 3 runtime and Mica backdrop
+- [Newtonsoft.Json](https://www.newtonsoft.com/json) — JSON serialization for API responses
+- UET Lahore, Institute of Data Science — for the coursework opportunity
+
+---
+
 ## 📄 License
 
 This project is for educational purposes — UET Lahore SE coursework.
