@@ -128,7 +128,7 @@
 
                 <!-- Subtitle -->
                 <TextBlock x:Name="SubtitleText"
-                           Text="UET Lahore · Institute of Data Science"
+                           Text="Sign in to continue"
                            Style="{StaticResource CaptionTextBlockStyle}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                            HorizontalAlignment="Center"

@@ -3,41 +3,167 @@
     x:Class="TournamentBracketManager.Views.SignupPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Background="Transparent">
+    Background="Transparent"
+    Loaded="Page_Loaded">
+
+    <Page.Resources>
+        <!-- ══════ Animated Logo Reveal ══════ -->
+        <Storyboard x:Name="SignupLogoRevealStoryboard">
+            <!-- Trophy icon scale-in -->
+            <DoubleAnimation Storyboard.TargetName="TrophyIcon"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.8">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="TrophyScale"
+                             Storyboard.TargetProperty="ScaleX"
+                             From="0.5" To="1" Duration="0:0:0.8">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="TrophyScale"
+                             Storyboard.TargetProperty="ScaleY"
+                             From="0.5" To="1" Duration="0:0:0.8">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Logo text fade-in + slide-up -->
+            <DoubleAnimation Storyboard.TargetName="LogoText"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:1.1" BeginTime="0:0:0.2">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="LogoTextTranslate"
+                             Storyboard.TargetProperty="Y"
+                             From="14" To="0" Duration="0:0:1.1" BeginTime="0:0:0.2">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Subtitle fade-in -->
+            <DoubleAnimation Storyboard.TargetName="SubtitleText"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.6" BeginTime="0:0:0.5" />
+
+            <!-- Underline draw -->
+            <DoubleAnimation Storyboard.TargetName="SignupUnderlineScale"
+                             Storyboard.TargetProperty="ScaleX"
+                             From="0" To="1" Duration="0:0:1.4" BeginTime="0:0:0.4">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="SignupUnderline"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="0.25" Duration="0:0:0.6" BeginTime="0:0:0.4" />
+
+            <!-- Signup card fade-in + slide-up -->
+            <DoubleAnimation Storyboard.TargetName="SignupCard"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.8" BeginTime="0:0:0.7">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+            <DoubleAnimation Storyboard.TargetName="SignupCardTranslate"
+                             Storyboard.TargetProperty="Y"
+                             From="20" To="0" Duration="0:0:0.8" BeginTime="0:0:0.7">
+                <DoubleAnimation.EasingFunction>
+                    <CubicEase EasingMode="EaseOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+
+            <!-- Footer fade-in -->
+            <DoubleAnimation Storyboard.TargetName="FooterText"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0" To="1" Duration="0:0:0.5" BeginTime="0:0:1.0" />
+        </Storyboard>
+
+        <!-- Subtle breathing -->
+        <Storyboard x:Name="SignupLogoBreathStoryboard" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="LogoText"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0.92" To="1" Duration="0:0:2.5">
+                <DoubleAnimation.EasingFunction>
+                    <SineEase EasingMode="EaseInOut" />
+                </DoubleAnimation.EasingFunction>
+            </DoubleAnimation>
+        </Storyboard>
+    </Page.Resources>
 
     <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="420">
-        <Grid.ChildrenTransitions>
-            <TransitionCollection>
-                <EntranceThemeTransition FromVerticalOffset="60" />
-            </TransitionCollection>
-        </Grid.ChildrenTransitions>
+        <StackPanel Spacing="20">
 
-        <StackPanel Spacing="24">
-            <!-- App Logo / Title -->
-            <StackPanel HorizontalAlignment="Center" Spacing="8">
-                <Viewbox Width="64" Height="64">
-                    <!-- Premium Trophy SVG Icon -->
-                    <Path Fill="{StaticResource AppAccentBrush}" 
+            <!-- ══════ Animated Premium Logo Header ══════ -->
+            <StackPanel HorizontalAlignment="Center" Spacing="6">
+
+                <!-- Trophy Icon -->
+                <Viewbox x:Name="TrophyIcon" Width="64" Height="64" Opacity="0"
+                         RenderTransformOrigin="0.5,0.5">
+                    <Viewbox.RenderTransform>
+                        <ScaleTransform x:Name="TrophyScale" ScaleX="0.5" ScaleY="0.5" />
+                    </Viewbox.RenderTransform>
+                    <Path Fill="{StaticResource AppAccentBrush}"
                           Data="M20,2H8A2,2 0 0,0 6,4V5H4A2,2 0 0,0 2,7V8A5,5 0 0,0 7,13H8.35C9.07,15.19 11.2,16.8 13.6,16.96V19H10V21H18V19H14.4C16.8,16.8 18.93,15.19 19.65,13H21A5,5 0 0,0 26,8V7A2,2 0 0,0 24,5H22V4A2,2 0 0,0 20,2M4,8V7H6V11C4.9,11 4,10.1 4,8M24,8A3,3 0 0,1 21,11V7H24V8Z" />
                 </Viewbox>
-                <TextBlock Text="TOURNAMENT BRACKET MANAGER"
-                           Style="{StaticResource TitleTextBlockStyle}"
-                           FontFamily="Bahnschrift"
+
+                <!-- Logo Title -->
+                <TextBlock x:Name="LogoText"
+                           Text="TOURNAMENT BRACKET MANAGER"
+                           FontFamily="Segoe UI Variable Display"
+                           FontSize="22"
                            FontWeight="SemiBold"
-                           CharacterSpacing="25"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="Create a new account"
+                           CharacterSpacing="120"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                           Opacity="0">
+                    <TextBlock.RenderTransform>
+                        <TranslateTransform x:Name="LogoTextTranslate" Y="14" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+
+                <!-- Subtitle -->
+                <TextBlock x:Name="SubtitleText"
+                           Text="Create a new account"
                            Style="{StaticResource CaptionTextBlockStyle}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           HorizontalAlignment="Center" />
+                           HorizontalAlignment="Center"
+                           Opacity="0" />
             </StackPanel>
 
+            <!-- Animated Underline -->
+            <Border x:Name="SignupUnderline"
+                    Height="1.5"
+                    Background="{ThemeResource TextFillColorPrimaryBrush}"
+                    Opacity="0"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,-8,0,0"
+                    RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="SignupUnderlineScale" ScaleX="0" />
+                </Border.RenderTransform>
+            </Border>
+
             <!-- Signup Card -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            <Border x:Name="SignupCard"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     CornerRadius="{StaticResource CardCornerRadius}"
                     Padding="{StaticResource CardPadding}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
+                    BorderThickness="1"
+                    Opacity="0">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="SignupCardTranslate" Y="20" />
+                </Border.RenderTransform>
                 <StackPanel Spacing="16">
                     <TextBlock Text="Sign Up"
                                Style="{StaticResource SubtitleTextBlockStyle}" />
@@ -79,10 +205,12 @@
             </Border>
 
             <!-- Footer -->
-            <TextBlock Text="Viewer role assigned automatically"
+            <TextBlock x:Name="FooterText"
+                       Text="Viewer role assigned automatically"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                       HorizontalAlignment="Center" />
+                       HorizontalAlignment="Center"
+                       Opacity="0" />
         </StackPanel>
     </Grid>
 </Page>
