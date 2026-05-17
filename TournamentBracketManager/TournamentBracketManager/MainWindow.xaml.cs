@@ -9,16 +9,39 @@ namespace TournamentBracketManager
 {
     public sealed partial class MainWindow : Window
     {
+        private bool _isInitialized = false;
+
         public MainWindow()
         {
             InitializeComponent();
 
+            // Handle Activated to do one-time window setup
+            this.Activated += MainWindow_Activated;
+        }
+
+        private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
+        {
+            if (_isInitialized) return;
+            _isInitialized = true;
+
+            // Perform window setup after a tiny delay to ensure the native window
+            // is fully visually stable, preventing heap corruption (0xc0000374)
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                InitializeWindowSettings();
+
+                // Start on the login page safely after activation
+                LoginFrame.Navigate(typeof(LoginPage));
+            });
+        }
+
+        private void InitializeWindowSettings()
+        {
             // Extend content into title bar for immersive look
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
 
-            // Apply MicaBackdrop safely in code-behind (moved from XAML to prevent
-            // native compositor crash during XAML parsing)
+            // Restore MicaAlt now that startup is stable
             try
             {
                 SystemBackdrop = new MicaBackdrop
@@ -26,13 +49,9 @@ namespace TournamentBracketManager
                     Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt
                 };
             }
-            catch (Exception ex)
-            {
-                AppLogger.Log.Warning("MicaBackdrop failed, falling back: {Msg}", ex.Message);
-                // Graceful fallback — app still works without Mica
-            }
+            catch { }
 
-            // Set the window icon
+            // Restore the window icon safely
             try
             {
                 string iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
@@ -44,13 +63,7 @@ namespace TournamentBracketManager
                     appWindow.SetIcon(iconPath);
                 }
             }
-            catch (Exception ex)
-            {
-                AppLogger.Log.Warning("Could not set window icon: {Msg}", ex.Message);
-            }
-
-            // Start on the login page
-            LoginFrame.Navigate(typeof(LoginPage));
+            catch { }
         }
 
         // Called from LoginPage after successful login
