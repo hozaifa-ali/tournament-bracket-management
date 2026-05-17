@@ -13,19 +13,121 @@
                 </TransitionCollection>
             </StackPanel.ChildrenTransitions>
 
-            <!-- Welcome Header -->
-            <StackPanel Spacing="4">
-                <TextBlock x:Name="WelcomeText"
-                           Style="{StaticResource TitleLargeTextBlockStyle}"
-                           Text="Welcome back!" />
-                <StackPanel Orientation="Horizontal" Spacing="8">
+            <!-- ══════ Animated Premium Logo Banner ══════ -->
+            <StackPanel x:Name="LogoBanner" Spacing="0" HorizontalAlignment="Left" Margin="0,0,0,8">
+                <StackPanel.Resources>
+                    <Storyboard x:Name="LogoRevealStoryboard">
+                        <!-- Logo text fade-in + slide-up -->
+                        <DoubleAnimation Storyboard.TargetName="LogoText"
+                                         Storyboard.TargetProperty="Opacity"
+                                         From="0" To="1" Duration="0:0:1.1">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetName="LogoTextTranslate"
+                                         Storyboard.TargetProperty="Y"
+                                         From="14" To="0" Duration="0:0:1.1">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+
+                        <!-- Underline width draw animation (delayed 0.3s) -->
+                        <DoubleAnimation Storyboard.TargetName="UnderlineScale"
+                                         Storyboard.TargetProperty="ScaleX"
+                                         From="0" To="1" Duration="0:0:1.4" BeginTime="0:0:0.3">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetName="Underline"
+                                         Storyboard.TargetProperty="Opacity"
+                                         From="0" To="0.25" Duration="0:0:0.6" BeginTime="0:0:0.3" />
+
+                        <!-- Welcome text fade-in (delayed) -->
+                        <DoubleAnimation Storyboard.TargetName="WelcomeText"
+                                         Storyboard.TargetProperty="Opacity"
+                                         From="0" To="1" Duration="0:0:0.8" BeginTime="0:0:0.6">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                        <DoubleAnimation Storyboard.TargetName="WelcomeTranslate"
+                                         Storyboard.TargetProperty="Y"
+                                         From="10" To="0" Duration="0:0:0.8" BeginTime="0:0:0.6">
+                            <DoubleAnimation.EasingFunction>
+                                <CubicEase EasingMode="EaseOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+
+                        <!-- Role badge fade-in -->
+                        <DoubleAnimation Storyboard.TargetName="RoleBadge"
+                                         Storyboard.TargetProperty="Opacity"
+                                         From="0" To="1" Duration="0:0:0.6" BeginTime="0:0:1.0" />
+                    </Storyboard>
+
+                    <!-- Subtle breathing (premium feel) -->
+                    <Storyboard x:Name="LogoBreathStoryboard" RepeatBehavior="Forever" AutoReverse="True">
+                        <DoubleAnimation Storyboard.TargetName="LogoText"
+                                         Storyboard.TargetProperty="Opacity"
+                                         From="0.92" To="1" Duration="0:0:2.5">
+                            <DoubleAnimation.EasingFunction>
+                                <SineEase EasingMode="EaseInOut" />
+                            </DoubleAnimation.EasingFunction>
+                        </DoubleAnimation>
+                    </Storyboard>
+                </StackPanel.Resources>
+
+                <!-- Logo Title -->
+                <TextBlock x:Name="LogoText"
+                           Text="TOURNAMENT BRACKET MANAGER"
+                           FontFamily="Segoe UI Variable Display"
+                           FontSize="32"
+                           FontWeight="SemiBold"
+                           CharacterSpacing="120"
+                           Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                           Opacity="0">
+                    <TextBlock.RenderTransform>
+                        <TranslateTransform x:Name="LogoTextTranslate" Y="14" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+
+                <!-- Animated Underline -->
+                <Border x:Name="Underline"
+                        Height="1.5"
+                        Background="{ThemeResource TextFillColorPrimaryBrush}"
+                        Opacity="0"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,8,0,12"
+                        RenderTransformOrigin="0,0.5">
+                    <Border.RenderTransform>
+                        <ScaleTransform x:Name="UnderlineScale" ScaleX="0" />
+                    </Border.RenderTransform>
+                </Border>
+
+                <!-- Welcome + Role Row -->
+                <StackPanel Orientation="Horizontal" Spacing="12" Opacity="0" x:Name="WelcomeText">
+                    <StackPanel.RenderTransform>
+                        <TranslateTransform x:Name="WelcomeTranslate" Y="10" />
+                    </StackPanel.RenderTransform>
+
+                    <TextBlock x:Name="WelcomeSubText"
+                               Text="Welcome back!"
+                               Style="{StaticResource SubtitleTextBlockStyle}"
+                               VerticalAlignment="Center" />
+
                     <TextBlock x:Name="RoleText"
                                Style="{StaticResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center" />
+
                     <Border x:Name="RoleBadge"
                             Background="{StaticResource AppAccentBrush}"
                             CornerRadius="4"
-                            Padding="8,2">
+                            Padding="8,2"
+                            VerticalAlignment="Center"
+                            Opacity="0">
                         <TextBlock x:Name="RoleBadgeText"
                                    FontSize="11" FontWeight="SemiBold"
                                    Foreground="White" />

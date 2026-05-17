@@ -12,6 +12,13 @@ namespace TournamentBracketManager.Views
             InitializeComponent();
         }
 
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            // Fire the premium reveal animation
+            LoginLogoRevealStoryboard.Begin();
+            LoginLogoBreathStoryboard.Begin();
+        }
+
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             ErrorBar.IsOpen = false;

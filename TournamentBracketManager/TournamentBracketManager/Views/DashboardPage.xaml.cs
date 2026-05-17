@@ -44,10 +44,14 @@ namespace TournamentBracketManager.Views
             var user = SessionManager.GetCurrentUser();
             if (user != null)
             {
-                WelcomeText.Text = "Hello, " + user.Username + "!";
+                WelcomeSubText.Text = "Welcome back, " + user.Username + "!";
                 RoleText.Text = "Logged in as";
                 RoleBadgeText.Text = user.Role ?? "User";
             }
+
+            // Fire the premium reveal animation
+            LogoRevealStoryboard.Begin();
+            LogoBreathStoryboard.Begin();
 
             LoadData();
             _refreshTimer.Start();
